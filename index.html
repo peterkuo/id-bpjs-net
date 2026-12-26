@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="ID BPJS &amp; Net Salary Calc — offline Indonesia BPJS Kesehatan &amp; Ketenagakerjaan (JHT, JP, JKK, JKM) full employee/employer split and net take-home calculator.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ID BPJS &amp; Net Salary Calc">
+  <meta property="og:description" content="Calculate Indonesia BPJS Kesehatan (1%/4%, Rp 12M cap) and BPJS Ketenagakerjaan (JHT, JP, JKK, JKM) employee vs employer splits offline.">
+  <title>ID BPJS &amp; Net Salary Calc</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">ID BPJS &amp; Net Salary</strong>
+          <span class="region-badge" data-text="regionBadge">ID Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <div class="hero-title-group">
+          <span class="label" data-text="heroLabel">Net Take-Home (pre-PPh 21)</span>
+          <span id="capPill" class="status-pill" data-status="capped">Kes + JP capped</span>
+        </div>
+        <div class="period-switch" role="group" aria-label="Period">
+          <button type="button" class="pill-sm" data-period="monthly" data-text="periodMonthly">Monthly</button>
+          <button type="button" class="pill-sm" data-period="annual" data-text="periodAnnual">Annual ×12</button>
+        </div>
+      </div>
+
+      <div class="hero-metric">
+        <output id="netPayValue" dir="ltr">Rp 14,474,526</output>
+      </div>
+
+      <div class="hero-subgrid">
+        <div class="metric-box">
+          <span class="muted" data-text="empDedLabel">Employee BPJS</span>
+          <strong id="empTotalVal" class="num emp-text" dir="ltr">−Rp 525,474</strong>
+        </div>
+        <div class="metric-box">
+          <span class="muted" data-text="erCostLabel">Employer BPJS</span>
+          <strong id="erTotalVal" class="num er-text" dir="ltr">+Rp 969,948</strong>
+        </div>
+        <div class="metric-box">
+          <span class="muted" data-text="totalCostLabel">Employer Total Cost</span>
+          <strong id="totalCostVal" class="num" dir="ltr">Rp 15,969,948</strong>
+        </div>
+      </div>
+
+      <div class="bar-block">
+        <svg id="splitSvg" viewBox="0 0 600 22" role="img" aria-label="Salary and BPJS composition bar"></svg>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="legendNet">Net pay</span></span>
+          <span class="leg-item"><i class="swatch swatch-emp"></i><span data-text="legendEmp">Emp BPJS</span></span>
+          <span class="leg-item"><i class="swatch swatch-er"></i><span data-text="legendEr">Er BPJS</span></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <label for="salary" class="label" data-text="salaryLabel">Gross Monthly Salary (IDR)</label>
+        <div class="preset-grid" role="group">
+          <button type="button" class="seg-btn" data-salary="5400000">
+            <strong>Rp 5.4M</strong>
+            <small data-text="presetUmp">UMP Ref</small>
+          </button>
+          <button type="button" class="seg-btn" data-salary="10000000">
+            <strong>Rp 10M</strong>
+            <small>10.0 jt</small>
+          </button>
+          <button type="button" class="seg-btn" data-salary="15000000">
+            <strong>Rp 15M</strong>
+            <small>15.0 jt</small>
+          </button>
+          <button type="button" class="seg-btn" data-salary="25000000">
+            <strong>Rp 25M</strong>
+            <small>25.0 jt</small>
+          </button>
+        </div>
+        <div class="stepper">
+          <button id="salaryDown" type="button" aria-label="−500k">−500k</button>
+          <input id="salary" type="number" inputmode="numeric" min="0" max="500000000" step="100000" value="15000000">
+          <button id="salaryUp" type="button" aria-label="+500k">+500k</button>
+        </div>
+        <input id="salaryRange" type="range" min="3000000" max="50000000" step="250000" value="15000000" aria-label="Gross monthly salary slider">
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="jkkLabel">JKK Work-Accident Risk Tier (Employer-paid)</span>
+        <div class="jkk-grid" role="group">
+          <button type="button" class="seg-btn" data-jkk="1">
+            <strong data-text="jkkTier1">I · 0.24%</strong>
+            <small data-text="jkkTier1Sub">Office</small>
+          </button>
+          <button type="button" class="seg-btn" data-jkk="2">
+            <strong data-text="jkkTier2">II · 0.54%</strong>
+            <small data-text="jkkTier2Sub">Light</small>
+          </button>
+          <button type="button" class="seg-btn" data-jkk="3">
+            <strong data-text="jkkTier3">III · 0.89%</strong>
+            <small data-text="jkkTier3Sub">Standard</small>
+          </button>
+          <button type="button" class="seg-btn" data-jkk="4">
+            <strong data-text="jkkTier4">IV · 1.27%</strong>
+            <small data-text="jkkTier4Sub">High</small>
+          </button>
+          <button type="button" class="seg-btn" data-jkk="5">
+            <strong data-text="jkkTier5">V · 1.74%</strong>
+            <small data-text="jkkTier5Sub">Heavy</small>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card breakdown-card">
+      <div class="split-head">
+        <h2 class="chart-title" data-text="splitTitle">Full BPJS Split Breakdown</h2>
+        <span id="splitPeriodTag" class="period-tag">Monthly</span>
+      </div>
+
+      <div class="split-table">
+        <div class="split-row split-cols">
+          <span data-text="colProgram">Program</span>
+          <span class="num-col" data-text="colEmp">Employee</span>
+          <span class="num-col" data-text="colEr">Employer</span>
+          <span class="num-col" data-text="colTotal">Total</span>
+        </div>
+
+        <div class="split-row">
+          <div class="prog-cell">
+            <div class="prog-top">
+              <strong data-text="rowKesTitle">BPJS Kesehatan</strong>
+              <span id="kesCapBadge" class="mini-cap" data-text="capTag" hidden>Capped</span>
+            </div>
+            <small id="kesMeta" data-text="rowKesMeta">1% emp / 4% er · cap Rp 12M</small>
+          </div>
+          <span id="empKesVal" class="num num-col" dir="ltr">Rp 0</span>
+          <span id="erKesVal" class="num num-col" dir="ltr">Rp 0</span>
+          <strong id="totKesVal" class="num num-col" dir="ltr">Rp 0</strong>
+        </div>
+
+        <div class="split-row">
+          <div class="prog-cell">
+            <strong data-text="rowJhtTitle">JHT (Old-Age)</strong>
+            <small data-text="rowJhtMeta">2% emp / 3.7% er · uncapped</small>
+          </div>
+          <span id="empJhtVal" class="num num-col" dir="ltr">Rp 0</span>
+          <span id="erJhtVal" class="num num-col" dir="ltr">Rp 0</span>
+          <strong id="totJhtVal" class="num num-col" dir="ltr">Rp 0</strong>
+        </div>
+
+        <div class="split-row">
+          <div class="prog-cell">
+            <div class="prog-top">
+              <strong data-text="rowJpTitle">JP (Pension)</strong>
+              <span id="jpCapBadge" class="mini-cap" data-text="capTag" hidden>Capped</span>
+            </div>
+            <small id="jpMeta" data-text="rowJpMeta">1% emp / 2% er · cap Rp 10.55M</small>
+          </div>
+          <span id="empJpVal" class="num num-col" dir="ltr">Rp 0</span>
+          <span id="erJpVal" class="num num-col" dir="ltr">Rp 0</span>
+          <strong id="totJpVal" class="num num-col" dir="ltr">Rp 0</strong>
+        </div>
+
+        <div class="split-row">
+          <div class="prog-cell">
+            <strong data-text="rowJkkTitle">JKK (Work Accident)</strong>
+            <small id="jkkMeta" data-text="rowJkkMeta">0% emp / employer risk tier</small>
+          </div>
+          <span id="empJkkVal" class="num num-col muted" dir="ltr">Rp 0</span>
+          <span id="erJkkVal" class="num num-col" dir="ltr">Rp 0</span>
+          <strong id="totJkkVal" class="num num-col" dir="ltr">Rp 0</strong>
+        </div>
+
+        <div class="split-row">
+          <div class="prog-cell">
+            <strong data-text="rowJkmTitle">JKM (Death Benefit)</strong>
+            <small data-text="rowJkmMeta">0% emp / 0.30% er · uncapped</small>
+          </div>
+          <span id="empJkmVal" class="num num-col muted" dir="ltr">Rp 0</span>
+          <span id="erJkmVal" class="num num-col" dir="ltr">Rp 0</span>
+          <strong id="totJkmVal" class="num num-col" dir="ltr">Rp 0</strong>
+        </div>
+
+        <div class="split-row split-total">
+          <div class="prog-cell">
+            <strong data-text="rowTotalTitle">Total BPJS</strong>
+            <small data-text="rowTotalMeta">Combined contributions</small>
+          </div>
+          <strong id="empSumVal" class="num num-col emp-text" dir="ltr">Rp 0</strong>
+          <strong id="erSumVal" class="num num-col er-text" dir="ltr">Rp 0</strong>
+          <strong id="totSumVal" class="num num-col accent-text" dir="ltr">Rp 0</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="jpRuleHeading">BPJS Settings &amp; Options</h3>
+      <span class="label" data-text="jpCapLabel">JP (Pension) Wage Cap</span>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-jp-mode="2025" data-text="jpMode2025">2025–2026 Cap (Rp 10,547,400)</button>
+        <button type="button" class="rule-btn" data-jp-mode="2024" data-text="jpMode2024">2024 Cap (Rp 10,042,300)</button>
+        <button type="button" class="rule-btn" data-jp-mode="exempt" data-text="jpModeExempt">Exempt (Age ≥58 / Excluded)</button>
+      </div>
+      <div class="extra-fam-row">
+        <span class="label" data-text="extraFamLabel">BPJS Kesehatan Extra Dependents (+1% emp each)</span>
+        <div class="mini-stepper">
+          <button id="extraFamDown" type="button" aria-label="−1">−</button>
+          <output id="extraFamVal" class="num" dir="ltr">0</output>
+          <button id="extraFamUp" type="button" aria-label="+1">+</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region, Sources &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="id-bpjs-net.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=id-bpjs-net&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>

@@ -1,0 +1,1785 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="ID BPJS &amp; Net Salary Calc — offline Indonesia BPJS Kesehatan &amp; Ketenagakerjaan (JHT, JP, JKK, JKM) full employee/employer split and net take-home calculator.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ID BPJS &amp; Net Salary Calc">
+  <meta property="og:description" content="Calculate Indonesia BPJS Kesehatan (1%/4%, Rp 12M cap) and BPJS Ketenagakerjaan (JHT, JP, JKK, JKM) employee vs employer splits offline.">
+  <title>ID BPJS &amp; Net Salary Calc</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #1f2b24;
+  --muted: #56635b;
+  --accent: #1f5c4d;
+  --accent-soft: #e3efe9;
+  --emp: #a8561e;
+  --emp-soft: #faefe6;
+  --er: #385b70;
+  --er-soft: #e8eff4;
+  --line: #e2dfd4;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.88 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hero-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="uncapped"] { background: var(--soft); color: var(--muted) }
+.status-pill[data-status="jpExempt"] { background: var(--er-soft); color: var(--er) }
+
+.period-switch {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.pill-sm {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#netPayValue {
+  font-size: clamp(1.95rem, 6.2vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.hero-subgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.metric-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.metric-box strong {
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.8rem }
+.accent-text { color: var(--accent) }
+.emp-text { color: var(--emp) }
+.er-text { color: var(--er) }
+
+.bar-block {
+  display: grid;
+  gap: 6px;
+}
+
+#splitSvg {
+  display: block;
+  width: 100%;
+  height: 22px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--soft);
+}
+
+.legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.swatch-net { background: var(--accent) }
+.swatch-emp { background: var(--emp) }
+.swatch-er { background: var(--er) }
+
+.field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.jkk-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 4px;
+  min-height: 50px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.seg-btn strong {
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.seg-btn small {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.seg-btn[aria-pressed="true"] small {
+  color: #e3efe9;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 60px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.split-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.period-tag {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.split-table {
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.split-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-items: center;
+  padding: 9px 12px;
+  border-top: 1px solid var(--line);
+  font-size: 0.86rem;
+}
+
+.split-row.split-cols {
+  border-top: 0;
+  background: var(--soft);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--muted);
+  padding-block: 7px;
+}
+
+.split-row.split-total {
+  background: var(--surface);
+  border-top: 2px solid var(--line);
+}
+
+.prog-cell {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.prog-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.prog-cell small {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.mini-cap {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.mini-cap[hidden] { display: none }
+
+.num-col {
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .hero-subgrid { grid-template-columns: 1fr }
+  .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .jkk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .split-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px 8px;
+    padding: 9px 10px;
+  }
+  .split-row.split-cols span:first-child,
+  .split-row .prog-cell {
+    grid-column: 1 / -1;
+  }
+  .split-row .num-col {
+    text-align: start;
+    font-size: 0.84rem;
+  }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #1f2b244d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share { display: block; width: 100%; margin-top: .75rem; background: var(--soft); font-weight: 600; overflow-wrap: anywhere }
+
+.help-section {
+  padding-bottom: 12px;
+  margin-top: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px 12px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.extra-fam-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mini-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mini-stepper output {
+  min-width: 4.5rem;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">ID BPJS &amp; Net Salary</strong>
+          <span class="region-badge" data-text="regionBadge">ID Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <div class="hero-title-group">
+          <span class="label" data-text="heroLabel">Net Take-Home (pre-PPh 21)</span>
+          <span id="capPill" class="status-pill" data-status="capped">Kes + JP capped</span>
+        </div>
+        <div class="period-switch" role="group" aria-label="Period">
+          <button type="button" class="pill-sm" data-period="monthly" data-text="periodMonthly">Monthly</button>
+          <button type="button" class="pill-sm" data-period="annual" data-text="periodAnnual">Annual ×12</button>
+        </div>
+      </div>
+
+      <div class="hero-metric">
+        <output id="netPayValue" dir="ltr">Rp 14,474,526</output>
+      </div>
+
+      <div class="hero-subgrid">
+        <div class="metric-box">
+          <span class="muted" data-text="empDedLabel">Employee BPJS</span>
+          <strong id="empTotalVal" class="num emp-text" dir="ltr">−Rp 525,474</strong>
+        </div>
+        <div class="metric-box">
+          <span class="muted" data-text="erCostLabel">Employer BPJS</span>
+          <strong id="erTotalVal" class="num er-text" dir="ltr">+Rp 969,948</strong>
+        </div>
+        <div class="metric-box">
+          <span class="muted" data-text="totalCostLabel">Employer Total Cost</span>
+          <strong id="totalCostVal" class="num" dir="ltr">Rp 15,969,948</strong>
+        </div>
+      </div>
+
+      <div class="bar-block">
+        <svg id="splitSvg" viewBox="0 0 600 22" role="img" aria-label="Salary and BPJS composition bar"></svg>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="legendNet">Net pay</span></span>
+          <span class="leg-item"><i class="swatch swatch-emp"></i><span data-text="legendEmp">Emp BPJS</span></span>
+          <span class="leg-item"><i class="swatch swatch-er"></i><span data-text="legendEr">Er BPJS</span></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <label for="salary" class="label" data-text="salaryLabel">Gross Monthly Salary (IDR)</label>
+        <div class="preset-grid" role="group">
+          <button type="button" class="seg-btn" data-salary="5400000">
+            <strong>Rp 5.4M</strong>
+            <small data-text="presetUmp">UMP Ref</small>
+          </button>
+          <button type="button" class="seg-btn" data-salary="10000000">
+            <strong>Rp 10M</strong>
+            <small>10.0 jt</small>
+          </button>
+          <button type="button" class="seg-btn" data-salary="15000000">
+            <strong>Rp 15M</strong>
+            <small>15.0 jt</small>
+          </button>
+          <button type="button" class="seg-btn" data-salary="25000000">
+            <strong>Rp 25M</strong>
+            <small>25.0 jt</small>
+          </button>
+        </div>
+        <div class="stepper">
+          <button id="salaryDown" type="button" aria-label="−500k">−500k</button>
+          <input id="salary" type="number" inputmode="numeric" min="0" max="500000000" step="100000" value="15000000">
+          <button id="salaryUp" type="button" aria-label="+500k">+500k</button>
+        </div>
+        <input id="salaryRange" type="range" min="3000000" max="50000000" step="250000" value="15000000" aria-label="Gross monthly salary slider">
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="jkkLabel">JKK Work-Accident Risk Tier (Employer-paid)</span>
+        <div class="jkk-grid" role="group">
+          <button type="button" class="seg-btn" data-jkk="1">
+            <strong data-text="jkkTier1">I · 0.24%</strong>
+            <small data-text="jkkTier1Sub">Office</small>
+          </button>
+          <button type="button" class="seg-btn" data-jkk="2">
+            <strong data-text="jkkTier2">II · 0.54%</strong>
+            <small data-text="jkkTier2Sub">Light</small>
+          </button>
+          <button type="button" class="seg-btn" data-jkk="3">
+            <strong data-text="jkkTier3">III · 0.89%</strong>
+            <small data-text="jkkTier3Sub">Standard</small>
+          </button>
+          <button type="button" class="seg-btn" data-jkk="4">
+            <strong data-text="jkkTier4">IV · 1.27%</strong>
+            <small data-text="jkkTier4Sub">High</small>
+          </button>
+          <button type="button" class="seg-btn" data-jkk="5">
+            <strong data-text="jkkTier5">V · 1.74%</strong>
+            <small data-text="jkkTier5Sub">Heavy</small>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card breakdown-card">
+      <div class="split-head">
+        <h2 class="chart-title" data-text="splitTitle">Full BPJS Split Breakdown</h2>
+        <span id="splitPeriodTag" class="period-tag">Monthly</span>
+      </div>
+
+      <div class="split-table">
+        <div class="split-row split-cols">
+          <span data-text="colProgram">Program</span>
+          <span class="num-col" data-text="colEmp">Employee</span>
+          <span class="num-col" data-text="colEr">Employer</span>
+          <span class="num-col" data-text="colTotal">Total</span>
+        </div>
+
+        <div class="split-row">
+          <div class="prog-cell">
+            <div class="prog-top">
+              <strong data-text="rowKesTitle">BPJS Kesehatan</strong>
+              <span id="kesCapBadge" class="mini-cap" data-text="capTag" hidden>Capped</span>
+            </div>
+            <small id="kesMeta" data-text="rowKesMeta">1% emp / 4% er · cap Rp 12M</small>
+          </div>
+          <span id="empKesVal" class="num num-col" dir="ltr">Rp 0</span>
+          <span id="erKesVal" class="num num-col" dir="ltr">Rp 0</span>
+          <strong id="totKesVal" class="num num-col" dir="ltr">Rp 0</strong>
+        </div>
+
+        <div class="split-row">
+          <div class="prog-cell">
+            <strong data-text="rowJhtTitle">JHT (Old-Age)</strong>
+            <small data-text="rowJhtMeta">2% emp / 3.7% er · uncapped</small>
+          </div>
+          <span id="empJhtVal" class="num num-col" dir="ltr">Rp 0</span>
+          <span id="erJhtVal" class="num num-col" dir="ltr">Rp 0</span>
+          <strong id="totJhtVal" class="num num-col" dir="ltr">Rp 0</strong>
+        </div>
+
+        <div class="split-row">
+          <div class="prog-cell">
+            <div class="prog-top">
+              <strong data-text="rowJpTitle">JP (Pension)</strong>
+              <span id="jpCapBadge" class="mini-cap" data-text="capTag" hidden>Capped</span>
+            </div>
+            <small id="jpMeta" data-text="rowJpMeta">1% emp / 2% er · cap Rp 10.55M</small>
+          </div>
+          <span id="empJpVal" class="num num-col" dir="ltr">Rp 0</span>
+          <span id="erJpVal" class="num num-col" dir="ltr">Rp 0</span>
+          <strong id="totJpVal" class="num num-col" dir="ltr">Rp 0</strong>
+        </div>
+
+        <div class="split-row">
+          <div class="prog-cell">
+            <strong data-text="rowJkkTitle">JKK (Work Accident)</strong>
+            <small id="jkkMeta" data-text="rowJkkMeta">0% emp / employer risk tier</small>
+          </div>
+          <span id="empJkkVal" class="num num-col muted" dir="ltr">Rp 0</span>
+          <span id="erJkkVal" class="num num-col" dir="ltr">Rp 0</span>
+          <strong id="totJkkVal" class="num num-col" dir="ltr">Rp 0</strong>
+        </div>
+
+        <div class="split-row">
+          <div class="prog-cell">
+            <strong data-text="rowJkmTitle">JKM (Death Benefit)</strong>
+            <small data-text="rowJkmMeta">0% emp / 0.30% er · uncapped</small>
+          </div>
+          <span id="empJkmVal" class="num num-col muted" dir="ltr">Rp 0</span>
+          <span id="erJkmVal" class="num num-col" dir="ltr">Rp 0</span>
+          <strong id="totJkmVal" class="num num-col" dir="ltr">Rp 0</strong>
+        </div>
+
+        <div class="split-row split-total">
+          <div class="prog-cell">
+            <strong data-text="rowTotalTitle">Total BPJS</strong>
+            <small data-text="rowTotalMeta">Combined contributions</small>
+          </div>
+          <strong id="empSumVal" class="num num-col emp-text" dir="ltr">Rp 0</strong>
+          <strong id="erSumVal" class="num num-col er-text" dir="ltr">Rp 0</strong>
+          <strong id="totSumVal" class="num num-col accent-text" dir="ltr">Rp 0</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="jpRuleHeading">BPJS Settings &amp; Options</h3>
+      <span class="label" data-text="jpCapLabel">JP (Pension) Wage Cap</span>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-jp-mode="2025" data-text="jpMode2025">2025–2026 Cap (Rp 10,547,400)</button>
+        <button type="button" class="rule-btn" data-jp-mode="2024" data-text="jpMode2024">2024 Cap (Rp 10,042,300)</button>
+        <button type="button" class="rule-btn" data-jp-mode="exempt" data-text="jpModeExempt">Exempt (Age ≥58 / Excluded)</button>
+      </div>
+      <div class="extra-fam-row">
+        <span class="label" data-text="extraFamLabel">BPJS Kesehatan Extra Dependents (+1% emp each)</span>
+        <div class="mini-stepper">
+          <button id="extraFamDown" type="button" aria-label="−1">−</button>
+          <output id="extraFamVal" class="num" dir="ltr">0</output>
+          <button id="extraFamUp" type="button" aria-label="+1">+</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region, Sources &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=id-bpjs-net&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Indonesia-specific app: UI supports Indonesian (id) + English (en) only.
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "ID BPJS & Net Salary",
+    "docTitle": "ID BPJS & Net Salary Calc",
+    "regionBadge": "ID Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "heroLabel": "Net Take-Home (pre-PPh 21)",
+    "periodMonthly": "Monthly",
+    "periodAnnual": "Annual ×12",
+    "capBoth": "Kes + JP capped",
+    "capJp": "JP capped",
+    "capKes": "Kes capped (JP exempt)",
+    "capExempt": "JP exempt",
+    "capUncapped": "Uncapped",
+    "empDedLabel": "Employee BPJS",
+    "erCostLabel": "Employer BPJS",
+    "totalCostLabel": "Employer Total Cost",
+    "legendNet": "Net pay",
+    "legendEmp": "Emp BPJS",
+    "legendEr": "Er BPJS",
+    "salaryLabel": "Gross Monthly Salary (IDR)",
+    "presetUmp": "UMP Ref",
+    "jkkLabel": "JKK Work-Accident Risk Tier (Employer-paid)",
+    "jkkTier1": "I · 0.24%",
+    "jkkTier1Sub": "Office",
+    "jkkTier2": "II · 0.54%",
+    "jkkTier2Sub": "Light",
+    "jkkTier3": "III · 0.89%",
+    "jkkTier3Sub": "Standard",
+    "jkkTier4": "IV · 1.27%",
+    "jkkTier4Sub": "High",
+    "jkkTier5": "V · 1.74%",
+    "jkkTier5Sub": "Heavy",
+    "splitTitle": "Full BPJS Split Breakdown",
+    "colProgram": "Program",
+    "colEmp": "Employee",
+    "colEr": "Employer",
+    "colTotal": "Total",
+    "rowKesTitle": "BPJS Kesehatan",
+    "rowKesMeta": "1% emp / 4% er · cap Rp 12M",
+    "rowJhtTitle": "JHT (Old-Age)",
+    "rowJhtMeta": "2% emp / 3.7% er · uncapped",
+    "rowJpTitle": "JP (Pension)",
+    "rowJpMeta": "1% emp / 2% er · cap Rp 10.55M",
+    "rowJpMeta2024": "1% emp / 2% er · cap Rp 10.04M",
+    "rowJpMetaExempt": "Exempt (age ≥58 / non-JP)",
+    "rowJkkTitle": "JKK (Work Accident)",
+    "rowJkkMeta": "0% emp / employer risk tier",
+    "rowJkmTitle": "JKM (Death Benefit)",
+    "rowJkmMeta": "0% emp / 0.30% er · uncapped",
+    "rowTotalTitle": "Total BPJS",
+    "rowTotalMeta": "Combined contributions",
+    "capTag": "Capped",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Indonesia 2025–2026 BPJS rates, pre-PPh 21 income tax). Not official legal, tax, or financial advice.",
+    "jpRuleHeading": "BPJS Settings & Options",
+    "jpCapLabel": "JP (Pension) Wage Cap",
+    "jpMode2025": "2025–2026 Cap (Rp 10,547,400)",
+    "jpMode2024": "2024 Cap (Rp 10,042,300)",
+    "jpModeExempt": "Exempt (Age ≥58 / Excluded)",
+    "extraFamLabel": "BPJS Kesehatan Extra Dependents (+1% emp each)",
+    "extraFamUnit": "{n} extra",
+    "regionHeading": "Applicable Region, Sources & Disclaimer",
+    "regionNotice": "Built strictly for Indonesia (ID) payroll BPJS Kesehatan (Perpres 64/2020: 1% emp / 4% er, Rp 12,000,000 wage cap) and BPJS Ketenagakerjaan (PP 46/2015 JHT 2% / 3.7%; PP 45/2015 JP 1% / 2%, Rp 10,547,400 cap Mar 2025–Feb 2026; PP 44/2015 JKK 0.24%–1.74% & JKM 0.30%; PP 37/2021 JKP adds 0% extra cash charge). Local reference only — not official tax, legal, or financial advice. Confirm PPh 21 TER withholding and local UMP/UMK wage floors with your HR or tax advisor.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "Indonesia BPJS & Net Salary ({period})\nGross: {gross}\nNet Take-Home (pre-PPh 21): {net}\nEmployee BPJS: -{emp} ({empPct}%)\nEmployer BPJS: +{er} ({erPct}%)\nEmployer Total Cost: {cost}\nBreakdown -> Kes: {kes} | JHT: {jht} | JP: {jp} | JKK(T{tier}): {jkk} | JKM: {jkm}"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "appTitle": "Kalkulator BPJS & Gaji Bersih",
+    "docTitle": "Kalkulator BPJS & Gaji Bersih (ID)",
+    "regionBadge": "Khusus ID",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan & Aturan",
+    "close": "Tutup",
+    "heroLabel": "Gaji Bersih (pra-PPh 21)",
+    "periodMonthly": "Bulanan",
+    "periodAnnual": "Tahunan ×12",
+    "capBoth": "Batas Kes + JP aktif",
+    "capJp": "Batas JP aktif",
+    "capKes": "Batas Kes (non-JP)",
+    "capExempt": "Bebas iuran JP",
+    "capUncapped": "Tanpa batas atas",
+    "empDedLabel": "Potongan Pekerja",
+    "erCostLabel": "Iuran Perusahaan",
+    "totalCostLabel": "Total Biaya Perusahaan",
+    "legendNet": "Gaji bersih",
+    "legendEmp": "BPJS Pekerja",
+    "legendEr": "BPJS Perusahaan",
+    "salaryLabel": "Gaji Bruto Bulanan (IDR)",
+    "presetUmp": "Ref. UMP",
+    "jkkLabel": "Tingkat Risiko JKK (Ditanggung Perusahaan)",
+    "jkkTier1": "I · 0,24%",
+    "jkkTier1Sub": "Kantor",
+    "jkkTier2": "II · 0,54%",
+    "jkkTier2Sub": "Ringan",
+    "jkkTier3": "III · 0,89%",
+    "jkkTier3Sub": "Sedang",
+    "jkkTier4": "IV · 1,27%",
+    "jkkTier4Sub": "Tinggi",
+    "jkkTier5": "V · 1,74%",
+    "jkkTier5Sub": "Sangat Tinggi",
+    "splitTitle": "Rincian Lengkap Iuran BPJS",
+    "colProgram": "Program",
+    "colEmp": "Pekerja",
+    "colEr": "Perusahaan",
+    "colTotal": "Total",
+    "rowKesTitle": "BPJS Kesehatan",
+    "rowKesMeta": "1% pekerja / 4% prsh · maks Rp 12 jt",
+    "rowJhtTitle": "JHT (Hari Tua)",
+    "rowJhtMeta": "2% pekerja / 3,7% prsh · tanpa batas",
+    "rowJpTitle": "JP (Pensiun)",
+    "rowJpMeta": "1% pekerja / 2% prsh · maks Rp 10,55 jt",
+    "rowJpMeta2024": "1% pekerja / 2% prsh · maks Rp 10,04 jt",
+    "rowJpMetaExempt": "Bebas iuran (usia ≥58 / non-JP)",
+    "rowJkkTitle": "JKK (Kecelakaan Kerja)",
+    "rowJkkMeta": "0% pekerja / tarif risiko prsh",
+    "rowJkmTitle": "JKM (Kematian)",
+    "rowJkmMeta": "0% pekerja / 0,30% prsh · tanpa batas",
+    "rowTotalTitle": "Total BPJS",
+    "rowTotalMeta": "Gabungan iuran",
+    "capTag": "Mentok batas",
+    "copySummary": "Salin ringkasan",
+    "reset": "Reset",
+    "copied": "Ringkasan disalin ke papan klip.",
+    "copyFallback": "Gagal menyalin. Silakan pilih dan salin manual.",
+    "resetDone": "Input direset.",
+    "undo": "Urungkan",
+    "disclaimerShort": "Hanya simulasi lokal (tarif BPJS Indonesia 2025–2026, sebelum PPh 21). Bukan nasihat hukum, pajak, atau keuangan resmi.",
+    "jpRuleHeading": "Pengaturan & Opsi BPJS",
+    "jpCapLabel": "Batas Upah JP (Jaminan Pensiun)",
+    "jpMode2025": "Batas 2025–2026 (Rp 10.547.400)",
+    "jpMode2024": "Batas 2024 (Rp 10.042.300)",
+    "jpModeExempt": "Bebas Iuran (Usia ≥58 / Non-JP)",
+    "extraFamLabel": "Tambahan Keluarga BPJS Kesehatan (+1% pekerja/orang)",
+    "extraFamUnit": "{n} orang",
+    "regionHeading": "Wilayah Berlaku, Sumber & Penafian",
+    "regionNotice": "Dirancang khusus untuk penggajian Indonesia (ID): BPJS Kesehatan (Perpres 64/2020: 1% pekerja / 4% perusahaan, batas upah Rp 12.000.000) dan BPJS Ketenagakerjaan (PP 46/2015 JHT 2% / 3,7%; PP 45/2015 JP 1% / 2%, batas Rp 10.547.400 Mar 2025–Feb 2026; PP 44/2015 JKK 0,24%–1,74% & JKM 0,30%; PP 37/2021 JKP 0% potongan tunai tambahan). Hanya referensi lokal — bukan nasihat hukum, pajak, atau keuangan resmi. Pastikan pemotongan PPh 21 TER dan UMP/UMK daerah dengan HRD atau konsultan pajak.",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "moreApps": "Aplikasi TaiOne lainnya ↗",
+    "moreAppsAria": "Aplikasi TaiOne lainnya (terbuka di tab baru)",
+    "share": "Bagikan",
+    "shareCopied": "Tautan disalin.",
+    "shareFailed": "Tidak dapat membagikan atau menyalin tautan.",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "summaryTemplate": "BPJS & Gaji Bersih Indonesia ({period})\nGaji Bruto: {gross}\nGaji Bersih (pra-PPh 21): {net}\nBPJS Pekerja: -{emp} ({empPct}%)\nBPJS Perusahaan: +{er} ({erPct}%)\nTotal Biaya Perusahaan: {cost}\nRincian -> Kes: {kes} | JHT: {jht} | JP: {jp} | JKK(T{tier}): {jkk} | JKM: {jkm}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return null;
+  const code = String(tag).trim().toLowerCase().replaceAll('_', '-');
+  if (code === 'auto') return null;
+  if (code === 'id' || code.startsWith('id-') || code === 'in' || code.startsWith('in-')) return 'id';
+  if (code === 'en' || code.startsWith('en-')) return 'en';
+  return null;
+}
+
+function detectLanguage(preferredList, fallbackLanguage) {
+  const first = Array.isArray(preferredList) && preferredList.length ? preferredList[0] : fallbackLanguage;
+  return matchLanguage(first) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Indonesia BPJS Kesehatan & BPJS Ketenagakerjaan (2025-2026) calculation engine.
+// All monetary values are in Indonesian Rupiah (IDR / Rp).
+const KES_CAP = 12000000;
+const KES_EMP_RATE = 0.01;
+const KES_ER_RATE = 0.04;
+const KES_EXTRA_RATE = 0.01;
+
+const JHT_EMP_RATE = 0.02;
+const JHT_ER_RATE = 0.037;
+
+const JP_CAPS = Object.freeze({
+  '2025': 10547400,
+  '2024': 10042300,
+  'exempt': 0
+});
+const JP_EMP_RATE = 0.01;
+const JP_ER_RATE = 0.02;
+
+const JKK_RATES = Object.freeze({
+  1: 0.0024,
+  2: 0.0054,
+  3: 0.0089,
+  4: 0.0127,
+  5: 0.0174
+});
+const JKM_ER_RATE = 0.003;
+
+const SALARY_PRESETS = Object.freeze([5400000, 10000000, 15000000, 25000000]);
+
+function clampNumber(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+function normalizeConfig(input = {}) {
+  const source = input && typeof input === 'object' ? input : {};
+  const grossMonthly = clampNumber(source.grossMonthly, 0, 500000000, 15000000);
+  const rawTier = Number(source.jkkTier);
+  const jkkTier = [1, 2, 3, 4, 5].includes(rawTier) ? rawTier : 1;
+  const jpMode = Object.hasOwn(JP_CAPS, source.jpMode) ? String(source.jpMode) : '2025';
+  const extraDependents = clampNumber(source.extraDependents, 0, 3, 0);
+  const period = source.period === 'annual' ? 'annual' : 'monthly';
+  return { grossMonthly, jkkTier, jpMode, extraDependents, period };
+}
+
+function calculateBpjs(input = {}) {
+  const config = normalizeConfig(input);
+  const g = config.grossMonthly;
+
+  // 1. BPJS Kesehatan (1% employee + 1%/extra dependent, 4% employer, Rp 12M wage cap)
+  const kesBase = Math.min(g, KES_CAP);
+  const kesCapped = g > KES_CAP;
+  const kesEmpCore = Math.round(kesBase * KES_EMP_RATE);
+  const kesEmpExtra = Math.round(kesBase * KES_EXTRA_RATE * config.extraDependents);
+  const kesEmp = kesEmpCore + kesEmpExtra;
+  const kesEr = Math.round(kesBase * KES_ER_RATE);
+
+  // 2. JHT - Jaminan Hari Tua (2.0% employee, 3.7% employer, uncapped)
+  const jhtEmp = Math.round(g * JHT_EMP_RATE);
+  const jhtEr = Math.round(g * JHT_ER_RATE);
+
+  // 3. JP - Jaminan Pensiun (1.0% employee, 2.0% employer, annual wage cap)
+  const jpCap = JP_CAPS[config.jpMode];
+  const jpExempt = config.jpMode === 'exempt';
+  const jpBase = jpExempt ? 0 : Math.min(g, jpCap);
+  const jpCapped = !jpExempt && g > jpCap;
+  const jpEmp = Math.round(jpBase * JP_EMP_RATE);
+  const jpEr = Math.round(jpBase * JP_ER_RATE);
+
+  // 4. JKK - Jaminan Kecelakaan Kerja (0% employee, 0.24%-1.74% employer, uncapped)
+  const jkkRate = JKK_RATES[config.jkkTier];
+  const jkkEmp = 0;
+  const jkkEr = Math.round(g * jkkRate);
+
+  // 5. JKM - Jaminan Kematian (0% employee, 0.30% employer, uncapped)
+  const jkmEmp = 0;
+  const jkmEr = Math.round(g * JKM_ER_RATE);
+
+  const empTotal = kesEmp + jhtEmp + jpEmp;
+  const erTotal = kesEr + jhtEr + jpEr + jkkEr + jkmEr;
+  const bpjsCombined = empTotal + erTotal;
+  const netPay = Math.max(0, g - empTotal);
+  const employerTotalCost = g + erTotal;
+
+  const mult = config.period === 'annual' ? 12 : 1;
+  const scaleRow = (emp, er, extra = {}) => ({
+    emp: emp * mult,
+    er: er * mult,
+    total: (emp + er) * mult,
+    ...extra
+  });
+
+  const rows = {
+    kes: scaleRow(kesEmp, kesEr, {
+      base: kesBase,
+      cap: KES_CAP,
+      capped: kesCapped,
+      empRate: KES_EMP_RATE + config.extraDependents * KES_EXTRA_RATE,
+      erRate: KES_ER_RATE
+    }),
+    jht: scaleRow(jhtEmp, jhtEr, {
+      base: g,
+      empRate: JHT_EMP_RATE,
+      erRate: JHT_ER_RATE
+    }),
+    jp: scaleRow(jpEmp, jpEr, {
+      base: jpBase,
+      cap: jpCap,
+      capped: jpCapped,
+      exempt: jpExempt,
+      empRate: jpExempt ? 0 : JP_EMP_RATE,
+      erRate: jpExempt ? 0 : JP_ER_RATE
+    }),
+    jkk: scaleRow(jkkEmp, jkkEr, {
+      base: g,
+      tier: config.jkkTier,
+      empRate: 0,
+      erRate: jkkRate
+    }),
+    jkm: scaleRow(jkmEmp, jkmEr, {
+      base: g,
+      empRate: 0,
+      erRate: JKM_ER_RATE
+    })
+  };
+
+  return {
+    config,
+    multiplier: mult,
+    monthly: {
+      gross: g,
+      netPay,
+      empTotal,
+      erTotal,
+      bpjsCombined,
+      employerTotalCost
+    },
+    display: {
+      gross: g * mult,
+      netPay: netPay * mult,
+      empTotal: empTotal * mult,
+      erTotal: erTotal * mult,
+      bpjsCombined: bpjsCombined * mult,
+      employerTotalCost: employerTotalCost * mult
+    },
+    empPctOfGross: g > 0 ? (empTotal / g) * 100 : 0,
+    erPctOfGross: g > 0 ? (erTotal / g) * 100 : 0,
+    capStatus: jpExempt
+      ? (kesCapped ? 'kesOnly' : 'jpExempt')
+      : kesCapped && jpCapped
+        ? 'bothCapped'
+        : jpCapped
+          ? 'jpCapped'
+          : 'uncapped',
+    rows
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    KES_CAP,
+    JP_CAPS,
+    JKK_RATES,
+    SALARY_PRESETS,
+    normalizeConfig,
+    calculateBpjs
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'id-bpjs-net.language';
+const stateKey = 'id-bpjs-net.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  grossMonthly: 15000000,
+  jkkTier: 1,
+  jpMode: '2025',
+  extraDependents: 0,
+  period: 'monthly'
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatRp(amount, lang = currentLang()) {
+  const n = Math.round(Number(amount) || 0);
+  const abs = Math.abs(n).toLocaleString(lang === 'id' ? 'id-ID' : 'en-US');
+  return (n < 0 ? '−' : '') + 'Rp ' + abs;
+}
+
+function formatPct(pct, lang = currentLang()) {
+  const s = pct.toFixed(2);
+  return lang === 'id' ? s.replace('.', ',') : s;
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.docTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'id-bpjs-net', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  // Per R053, personal/family calculators keep #share inside the Help dialog.
+  shareBtn.onclick = async () => {
+    const code = currentLang();
+    const t = messages[code];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function svgEl(tag, attrs = {}) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  return node;
+}
+
+function renderBar(result) {
+  const svg = el('splitSvg');
+  if (!svg) return;
+  const W = 600;
+  const H = 22;
+  const { netPay, empTotal, erTotal, employerTotalCost } = result.display;
+  if (employerTotalCost <= 0) {
+    svg.replaceChildren(svgEl('rect', { x: 0, y: 0, width: W, height: H, fill: '#ebe8dd' }));
+    return;
+  }
+  const wNet = (netPay / employerTotalCost) * W;
+  const wEmp = (empTotal / employerTotalCost) * W;
+  const wEr = Math.max(0, W - wNet - wEmp);
+  svg.replaceChildren(
+    svgEl('rect', { x: 0, y: 0, width: wNet, height: H, fill: '#1f5c4d' }),
+    svgEl('rect', { x: wNet, y: 0, width: wEmp, height: H, fill: '#a8561e' }),
+    svgEl('rect', { x: wNet + wEmp, y: 0, width: wEr, height: H, fill: '#385b70' })
+  );
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = calculateBpjs(state);
+  state = res.config;
+
+  // Cap status pill
+  const pill = el('capPill');
+  const capLabels = {
+    bothCapped: t.capBoth,
+    jpCapped: t.capJp,
+    kesOnly: t.capKes,
+    jpExempt: t.capExempt,
+    uncapped: t.capUncapped
+  };
+  pill.dataset.status = res.capStatus;
+  pill.textContent = capLabels[res.capStatus];
+
+  // Hero metrics
+  el('netPayValue').textContent = formatRp(res.display.netPay, code);
+  el('empTotalVal').textContent = `−${formatRp(res.display.empTotal, code)} (${formatPct(res.empPctOfGross, code)}%)`;
+  el('erTotalVal').textContent = `+${formatRp(res.display.erTotal, code)} (${formatPct(res.erPctOfGross, code)}%)`;
+  el('totalCostVal').textContent = formatRp(res.display.employerTotalCost, code);
+
+  el('splitPeriodTag').textContent = state.period === 'annual' ? t.periodAnnual : t.periodMonthly;
+
+  renderBar(res);
+
+  // Active button states
+  for (const btn of document.querySelectorAll('[data-period]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.period === state.period));
+  }
+  for (const btn of document.querySelectorAll('[data-salary]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.salary) === state.grossMonthly));
+  }
+  for (const btn of document.querySelectorAll('[data-jkk]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.jkk) === state.jkkTier));
+  }
+  for (const btn of document.querySelectorAll('[data-jp-mode]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.jpMode === state.jpMode));
+  }
+
+  // Salary controls sync
+  const salInput = el('salary');
+  if (document.activeElement !== salInput) salInput.value = String(state.grossMonthly);
+  el('salaryRange').value = String(Math.min(50000000, Math.max(3000000, state.grossMonthly)));
+
+  // Extra dependents stepper in Help
+  el('extraFamVal').textContent = t.extraFamUnit.replace('{n}', String(state.extraDependents));
+
+  // Breakdown rows
+  const { kes, jht, jp, jkk, jkm } = res.rows;
+  el('kesCapBadge').hidden = !kes.capped;
+  el('jpCapBadge').hidden = !jp.capped;
+
+  el('jpMeta').textContent = state.jpMode === 'exempt'
+    ? t.rowJpMetaExempt
+    : state.jpMode === '2024'
+      ? t.rowJpMeta2024
+      : t.rowJpMeta;
+
+  el('empKesVal').textContent = formatRp(kes.emp, code);
+  el('erKesVal').textContent = formatRp(kes.er, code);
+  el('totKesVal').textContent = formatRp(kes.total, code);
+
+  el('empJhtVal').textContent = formatRp(jht.emp, code);
+  el('erJhtVal').textContent = formatRp(jht.er, code);
+  el('totJhtVal').textContent = formatRp(jht.total, code);
+
+  el('empJpVal').textContent = formatRp(jp.emp, code);
+  el('erJpVal').textContent = formatRp(jp.er, code);
+  el('totJpVal').textContent = formatRp(jp.total, code);
+
+  el('empJkkVal').textContent = formatRp(jkk.emp, code);
+  el('erJkkVal').textContent = formatRp(jkk.er, code);
+  el('totJkkVal').textContent = formatRp(jkk.total, code);
+
+  el('empJkmVal').textContent = formatRp(jkm.emp, code);
+  el('erJkmVal').textContent = formatRp(jkm.er, code);
+  el('totJkmVal').textContent = formatRp(jkm.total, code);
+
+  el('empSumVal').textContent = formatRp(res.display.empTotal, code);
+  el('erSumVal').textContent = formatRp(res.display.erTotal, code);
+  el('totSumVal').textContent = formatRp(res.display.bpjsCombined, code);
+}
+
+// Event bindings
+for (const btn of document.querySelectorAll('[data-period]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, period: btn.dataset.period });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-salary]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, grossMonthly: Number(btn.dataset.salary) });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-jkk]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, jkkTier: Number(btn.dataset.jkk) });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-jp-mode]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, jpMode: btn.dataset.jpMode });
+    saveState();
+    render();
+  };
+}
+
+function updateSalary(next) {
+  state = normalizeConfig({ ...state, grossMonthly: next });
+  saveState();
+  render();
+}
+
+el('salaryDown').onclick = () => updateSalary(Math.max(0, state.grossMonthly - 500000));
+el('salaryUp').onclick = () => updateSalary(state.grossMonthly + 500000);
+el('salary').oninput = () => {
+  const v = Number(el('salary').value);
+  if (Number.isFinite(v) && v >= 0) updateSalary(v);
+};
+el('salary').onblur = () => { el('salary').value = String(state.grossMonthly); };
+el('salaryRange').oninput = () => updateSalary(Number(el('salaryRange').value));
+
+el('extraFamDown').onclick = () => {
+  state = normalizeConfig({ ...state, extraDependents: state.extraDependents - 1 });
+  saveState();
+  render();
+};
+el('extraFamUp').onclick = () => {
+  state = normalizeConfig({ ...state, extraDependents: state.extraDependents + 1 });
+  saveState();
+  render();
+};
+
+el('copySummary').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const res = calculateBpjs(state);
+  const text = t.summaryTemplate
+    .replace('{period}', state.period === 'annual' ? t.periodAnnual : t.periodMonthly)
+    .replace('{gross}', formatRp(res.display.gross, code))
+    .replace('{net}', formatRp(res.display.netPay, code))
+    .replace('{emp}', formatRp(res.display.empTotal, code))
+    .replace('{empPct}', formatPct(res.empPctOfGross, code))
+    .replace('{er}', formatRp(res.display.erTotal, code))
+    .replace('{erPct}', formatPct(res.erPctOfGross, code))
+    .replace('{cost}', formatRp(res.display.employerTotalCost, code))
+    .replace('{kes}', formatRp(res.rows.kes.total, code))
+    .replace('{jht}', formatRp(res.rows.jht.total, code))
+    .replace('{jp}', formatRp(res.rows.jp.total, code))
+    .replace('{tier}', String(state.jkkTier))
+    .replace('{jkk}', formatRp(res.rows.jkk.total, code))
+    .replace('{jkm}', formatRp(res.rows.jkm.total, code));
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+      return;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? t.copied : t.copyFallback);
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+// Global keyboard shortcut '?' to open Help when not typing in an input
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+// Global error boundary fallback
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+</body>
+</html>
