@@ -49,3 +49,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs id-bpjs-net
 ## 已知限制與下一步
 - 本試算為 **pra-PPh 21（所得稅扣繳前）** BPJS 全項拆算，不含個人 PTKP 級距之 PPh 21 TER 扣繳與各省市 UMP/UMK 最低薪資強制檢核。
 - 待 GH 發布員完成建倉、推送與 Pages 上線；日後轉正（移除 `Beta`）前須補足 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T01:25:09.189Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/id-bpjs-net（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/id-bpjs-net/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs id-bpjs-net --sync --queue` 投遞至 `webApps` 待合批收錄。
