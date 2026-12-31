@@ -1,171 +1,156 @@
-'use strict';
+/* Auto-generated single-engine calc.js by webapp-kit/tools/compile-calc.mjs (v1.2).
+ * Source of truth: tools/calculator-kit/descriptor.json -> calc-descriptor.js + calc-kit.js.
+ */
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.idBpjsNetCalc = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, (root) => {
+  'use strict';
 
-// Indonesia BPJS Kesehatan & BPJS Ketenagakerjaan (2025-2026) calculation engine.
-// All monetary values are in Indonesian Rupiah (IDR / Rp).
-const KES_CAP = 12000000;
-const KES_EMP_RATE = 0.01;
-const KES_ER_RATE = 0.04;
-const KES_EXTRA_RATE = 0.01;
+  const CK = (typeof module === 'object' && module.exports)
+    ? require('./calc-kit.js')
+    : root.CalculatorKit;
+  const DESC = (typeof module === 'object' && module.exports)
+    ? require('./calc-descriptor.js')
+    : root.CalculatorDescriptor;
 
-const JHT_EMP_RATE = 0.02;
-const JHT_ER_RATE = 0.037;
+  if (!CK || !DESC) {
+    throw new Error('id-bpjs-net: calc-kit.js and calc-descriptor.js must be loaded before calc.js');
+  }
 
-const JP_CAPS = Object.freeze({
-  '2025': 10547400,
-  '2024': 10042300,
-  'exempt': 0
-});
-const JP_EMP_RATE = 0.01;
-const JP_ER_RATE = 0.02;
+  const engine = CK.createCalculatorEngine(DESC);
 
-const JKK_RATES = Object.freeze({
-  1: 0.0024,
-  2: 0.0054,
-  3: 0.0089,
-  4: 0.0127,
-  5: 0.0174
-});
-const JKM_ER_RATE = 0.003;
-
-const SALARY_PRESETS = Object.freeze([5400000, 10000000, 15000000, 25000000]);
-
-function clampNumber(val, min, max, fallback) {
-  const n = Number(val);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.min(max, Math.max(min, Math.round(n)));
-}
-
-function normalizeConfig(input = {}) {
-  const source = input && typeof input === 'object' ? input : {};
-  const grossMonthly = clampNumber(source.grossMonthly, 0, 500000000, 15000000);
-  const rawTier = Number(source.jkkTier);
-  const jkkTier = [1, 2, 3, 4, 5].includes(rawTier) ? rawTier : 1;
-  const jpMode = Object.hasOwn(JP_CAPS, source.jpMode) ? String(source.jpMode) : '2025';
-  const extraDependents = clampNumber(source.extraDependents, 0, 3, 0);
-  const period = source.period === 'annual' ? 'annual' : 'monthly';
-  return { grossMonthly, jkkTier, jpMode, extraDependents, period };
-}
-
-function calculateBpjs(input = {}) {
-  const config = normalizeConfig(input);
-  const g = config.grossMonthly;
-
-  // 1. BPJS Kesehatan (1% employee + 1%/extra dependent, 4% employer, Rp 12M wage cap)
-  const kesBase = Math.min(g, KES_CAP);
-  const kesCapped = g > KES_CAP;
-  const kesEmpCore = Math.round(kesBase * KES_EMP_RATE);
-  const kesEmpExtra = Math.round(kesBase * KES_EXTRA_RATE * config.extraDependents);
-  const kesEmp = kesEmpCore + kesEmpExtra;
-  const kesEr = Math.round(kesBase * KES_ER_RATE);
-
-  // 2. JHT - Jaminan Hari Tua (2.0% employee, 3.7% employer, uncapped)
-  const jhtEmp = Math.round(g * JHT_EMP_RATE);
-  const jhtEr = Math.round(g * JHT_ER_RATE);
-
-  // 3. JP - Jaminan Pensiun (1.0% employee, 2.0% employer, annual wage cap)
-  const jpCap = JP_CAPS[config.jpMode];
-  const jpExempt = config.jpMode === 'exempt';
-  const jpBase = jpExempt ? 0 : Math.min(g, jpCap);
-  const jpCapped = !jpExempt && g > jpCap;
-  const jpEmp = Math.round(jpBase * JP_EMP_RATE);
-  const jpEr = Math.round(jpBase * JP_ER_RATE);
-
-  // 4. JKK - Jaminan Kecelakaan Kerja (0% employee, 0.24%-1.74% employer, uncapped)
-  const jkkRate = JKK_RATES[config.jkkTier];
-  const jkkEmp = 0;
-  const jkkEr = Math.round(g * jkkRate);
-
-  // 5. JKM - Jaminan Kematian (0% employee, 0.30% employer, uncapped)
-  const jkmEmp = 0;
-  const jkmEr = Math.round(g * JKM_ER_RATE);
-
-  const empTotal = kesEmp + jhtEmp + jpEmp;
-  const erTotal = kesEr + jhtEr + jpEr + jkkEr + jkmEr;
-  const bpjsCombined = empTotal + erTotal;
-  const netPay = Math.max(0, g - empTotal);
-  const employerTotalCost = g + erTotal;
-
-  const mult = config.period === 'annual' ? 12 : 1;
-  const scaleRow = (emp, er, extra = {}) => ({
-    emp: emp * mult,
-    er: er * mult,
-    total: (emp + er) * mult,
-    ...extra
+  const LAW_META = Object.freeze({
+    ruleSetId: "id-bpjs-2026",
+    region: "ID",
+    taxYear: 2026,
+    effectiveFrom: "2026-03-01",
+    effectiveTo: "2027-02-28",
+    reviewDue: "2027-03-01",
+    authority: "BPJS Kesehatan (Perpres No. 64/2020) & BPJS Ketenagakerjaan (PP No. 44/2015, PP No. 45/2015, PP No. 46/2015)",
+    officialUrl: "https://www.bpjsketenagakerjaan.go.id/",
+    currency: "IDR",
+    timeZone: "Asia/Jakarta"
   });
 
-  const rows = {
-    kes: scaleRow(kesEmp, kesEr, {
-      base: kesBase,
-      cap: KES_CAP,
-      capped: kesCapped,
-      empRate: KES_EMP_RATE + config.extraDependents * KES_EXTRA_RATE,
-      erRate: KES_ER_RATE
-    }),
-    jht: scaleRow(jhtEmp, jhtEr, {
-      base: g,
-      empRate: JHT_EMP_RATE,
-      erRate: JHT_ER_RATE
-    }),
-    jp: scaleRow(jpEmp, jpEr, {
-      base: jpBase,
-      cap: jpCap,
-      capped: jpCapped,
-      exempt: jpExempt,
-      empRate: jpExempt ? 0 : JP_EMP_RATE,
-      erRate: jpExempt ? 0 : JP_ER_RATE
-    }),
-    jkk: scaleRow(jkkEmp, jkkEr, {
-      base: g,
-      tier: config.jkkTier,
-      empRate: 0,
-      erRate: jkkRate
-    }),
-    jkm: scaleRow(jkmEmp, jkmEr, {
-      base: g,
-      empRate: 0,
-      erRate: JKM_ER_RATE
-    })
-  };
+  const STORAGE_KEYS = Object.freeze({
+    stateV2: 'id-bpjs-net-state-v2',
+    mirrorV2: 'id-bpjs-net-mirror-v2',
+    optIn: 'id-bpjs-net-optin-v2',
+    optInGen: 'id-bpjs-net-optingen-v2',
+    lang: 'id-bpjs-net-lang-v1'
+  });
 
-  return {
-    config,
-    multiplier: mult,
-    monthly: {
-      gross: g,
-      netPay,
-      empTotal,
-      erTotal,
-      bpjsCombined,
-      employerTotalCost
-    },
-    display: {
-      gross: g * mult,
-      netPay: netPay * mult,
-      empTotal: empTotal * mult,
-      erTotal: erTotal * mult,
-      bpjsCombined: bpjsCombined * mult,
-      employerTotalCost: employerTotalCost * mult
-    },
-    empPctOfGross: g > 0 ? (empTotal / g) * 100 : 0,
-    erPctOfGross: g > 0 ? (erTotal / g) * 100 : 0,
-    capStatus: jpExempt
-      ? (kesCapped ? 'kesOnly' : 'jpExempt')
-      : kesCapped && jpCapped
-        ? 'bothCapped'
-        : jpCapped
-          ? 'jpCapped'
-          : 'uncapped',
-    rows
-  };
-}
+  const DEFAULTS = Object.freeze({
+  "monthlyWageIdr": "8000000",
+  "jkkTier": "1",
+  "jpMode": "2026",
+  "extraDependents": "0",
+  "period": "monthly"
+});
 
-if (typeof module !== 'undefined') {
-  module.exports = {
-    KES_CAP,
-    JP_CAPS,
-    JKK_RATES,
-    SALARY_PRESETS,
-    normalizeConfig,
-    calculateBpjs
-  };
-}
+  const PRESETS = Object.freeze({
+  "ump5400k": {
+    "monthlyWageIdr": "5400000",
+    "jkkTier": "1",
+    "jpMode": "2026",
+    "extraDependents": "0",
+    "period": "monthly"
+  },
+  "mid8m": {
+    "monthlyWageIdr": "8000000",
+    "jkkTier": "1",
+    "jpMode": "2026",
+    "extraDependents": "0",
+    "period": "monthly"
+  },
+  "jpCap2026": {
+    "monthlyWageIdr": "11086300",
+    "jkkTier": "1",
+    "jpMode": "2026",
+    "extraDependents": "0",
+    "period": "monthly"
+  },
+  "aboveBoth20m": {
+    "monthlyWageIdr": "20000000",
+    "jkkTier": "1",
+    "jpMode": "2026",
+    "extraDependents": "0",
+    "period": "monthly"
+  }
+});
+
+  const DEFAULT_EVAL_DATE = '2026-06-01';
+
+  function createDefaultRuntimeState() {
+    return { ...DEFAULTS };
+  }
+
+  function normalizeOutputVal(v) {
+    if (typeof v === 'bigint') {
+      const n = Number(v);
+      return Number.isSafeInteger(n) ? n : v.toString();
+    }
+    return v;
+  }
+
+  function evaluate(input, options) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return { ok: false, reason: 'invalid-input', errorField: null, errors: [] };
+    }
+    const evalDate = (options && Object.prototype.hasOwnProperty.call(options, 'evaluationDate') && options.evaluationDate !== undefined)
+      ? options.evaluationDate
+      : DEFAULT_EVAL_DATE;
+
+    const res = engine.evaluate(input, { evaluationDate: evalDate });
+    if (!res || !res.actionsAllowed) {
+      const firstErr = Array.isArray(res?.errors) && res.errors.length ? res.errors[0] : null;
+      return {
+        ok: false,
+        reason: res?.reason || firstErr?.code || 'validation-error',
+        errorField: res?.errorField || firstErr?.field || (res?.reason === 'invalid-evaluation-date' ? 'evaluationDate' : null),
+        errors: res?.errors || []
+      };
+    }
+
+    const out = {
+      ok: true,
+      ruleSetId: res.snapshot.ruleSetId,
+      evaluationDate: res.snapshot.evaluationDate
+    };
+    for (const [k, v] of Object.entries(res.snapshot.outputs || {})) {
+      out[k] = normalizeOutputVal(v);
+    }
+    return out;
+  }
+
+  function evaluateRuntimeWithDrafts(state, drafts, options) {
+    const merged = { ...(state || DEFAULTS), ...(drafts || {}) };
+    return evaluate(merged, options);
+  }
+
+  function isValidStateV2(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+    for (const k of Object.keys(DEFAULTS)) {
+      if (!Object.prototype.hasOwnProperty.call(raw, k)) return false;
+      if (typeof raw[k] !== 'string' && typeof raw[k] !== 'number') return false;
+    }
+    return evaluate(raw).ok === true;
+  }
+
+  return Object.freeze({
+    LAW_META,
+    STORAGE_KEYS,
+    DEFAULTS,
+    PRESETS,
+    DEFAULT_EVAL_DATE,
+    createDefaultRuntimeState,
+    isValidStateV2,
+    compute: evaluate,
+    computeIdBpjsNet: evaluate,
+    evaluateRuntimeWithDrafts
+  });
+});

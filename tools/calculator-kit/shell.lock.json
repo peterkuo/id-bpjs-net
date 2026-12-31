@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "id-bpjs-net",
+  "defaultLang": "id",
+  "accent": "#15803d",
+  "accentSoft": "#f0fdf4",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "4b99cd8597cabc1cb7fa53e2e9e897ae0e9fa171bf833bee736d1dabe1d4d322",
+    "site.js": "67366f449e8a46a3468c1861a9661ce41b3e596b7fa47174f170aef5c7ceeae8",
+    "download.js": "1266a0c969de5c68a907663e0376bb1fb383707ece9d49ab00dd9f315c81dd0c",
+    "style.css": "6dc47ba2900f919a922f54e076063c4ced81728705e352092bdb1be36ae33448"
+  }
+}

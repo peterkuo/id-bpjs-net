@@ -1,0 +1,68 @@
+{
+  "slug": "id-bpjs-net",
+  "region": "ID",
+  "modelFamily": "M18",
+  "defaultLang": "id",
+  "themeColor": "#15803d",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "Indonesia BPJS & Net Salary Calc",
+  "displayNameZh": "印尼 BPJS 社保與實領拆算",
+  "shortName": "ID BPJS & Gaji",
+  "descriptionEn": "Calculate 2026 Indonesia BPJS Kesehatan (1%/4%, Rp 12M cap) and BPJS Ketenagakerjaan (JHT 2%/3.7%, JP 1%/2% with 2026 Rp 11,086,300 cap, JKK 0.24%–1.74%, JKM 0.30%) employee/employer splits and pre-PPh 21 take-home offline.",
+  "langs": ["id", "en", "zh-TW"],
+  "presets": {
+    "ump5400k": {
+      "monthlyWageIdr": "5400000",
+      "jkkTier": "1",
+      "jpMode": "2026",
+      "extraDependents": "0",
+      "period": "monthly"
+    },
+    "mid8m": {
+      "monthlyWageIdr": "8000000",
+      "jkkTier": "1",
+      "jpMode": "2026",
+      "extraDependents": "0",
+      "period": "monthly"
+    },
+    "jpCap2026": {
+      "monthlyWageIdr": "11086300",
+      "jkkTier": "1",
+      "jpMode": "2026",
+      "extraDependents": "0",
+      "period": "monthly"
+    },
+    "aboveBoth20m": {
+      "monthlyWageIdr": "20000000",
+      "jkkTier": "1",
+      "jpMode": "2026",
+      "extraDependents": "0",
+      "period": "monthly"
+    }
+  },
+  "directoryNames": {
+    "en": "Indonesia BPJS & Net Salary Calc",
+    "zh-TW": "印尼 BPJS 社保與實領拆算",
+    "zh-CN": "印尼 BPJS 社保与实领拆算",
+    "ja": "インドネシア BPJS 社会保険・手取り計算",
+    "ko": "인도네시아 BPJS 사회보험·실수령 계산",
+    "es": "Calculadora BPJS y salario neto (Indonesia)",
+    "pt": "Calculadora BPJS e salário líquido (Indonésia)",
+    "fr": "Calculateur BPJS et salaire net (Indonésie)",
+    "de": "BPJS- & Nettolohn-Rechner (Indonesien)",
+    "it": "Calcolatore BPJS e stipendio netto (Indonesia)",
+    "ru": "Калькулятор BPJS и зарплаты (Индонезия)",
+    "tr": "BPJS ve net maaş hesaplayıcı (Endonezya)",
+    "ar": "حاسبة BPJS وصافي الراتب (إندونيسيا)",
+    "hi": "इंडोनेशिया BPJS व नेट वेतन कैलकुलेटर",
+    "bn": "ইন্দোনেশিয়া BPJS ও নিট বেতন ক্যালকুলেটর",
+    "id": "Kalkulator BPJS & Gaji Bersih (Indonesia)",
+    "vi": "Tính BPJS & lương thực nhận (Indonesia)",
+    "th": "คำนวณ BPJS และเงินเดือนสุทธิ (อินโดนีเซีย)"
+  },
+  "lawScopeZh": "印尼 2026 年 BPJS Kesehatan（員工 1%／雇主 4%，上限 Rp 12,000,000，額外眷屬各 +1%）與 BPJS Ketenagakerjaan（JHT 2%/3.7%、JP 1%/2% 2026 上限 Rp 11,086,300、JKK 0.24%–1.74%、JKM 0.30%）勞雇分擔與稅前實領之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "印尼 2026 年 BPJS 健保與勞保（含 2026 年 JP 新上限 Rp 11,086,300）勞雇拆算與稅前實領即時試算、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（實領薪資、員工負擔、雇主負擔）與完整明細",
+  "phoneReasonZh": "行動裝置快速查詢 2026 印尼 BPJS 健保與勞保（JHT/JP/JKK/JKM）分擔額與實領金額",
+  "desktopReasonZh": "桌面瀏覽器核對印尼 2026 BPJS 官方費率與雙上限（Rp 12M / Rp 11.0863M）並匯出 CSV 或列印 A4 存檔"
+}

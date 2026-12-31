@@ -1,0 +1,136 @@
+{
+  "appId": "id-bpjs-net",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "monthlyWageIdr": "8000000",
+    "jkkTier": "1",
+    "jpMode": "2026",
+    "extraDependents": "0",
+    "period": "monthly"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 0,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "8,000,000",
+        null
+      ],
+      "min": "0",
+      "max": "500000000",
+      "extra": [
+        ["0", 0],
+        ["5000000", 5000000],
+        ["11086300", 11086300],
+        ["12000000", 12000000],
+        ["-1", null],
+        ["8000000.5", null]
+      ],
+      "basis": "ID-IDR-WAGE: Strict non-negative integer IDR monthly gross wage parser (0..500000000, 0 decimal places, ungrouped, unsigned)"
+    },
+    "fields": {
+      "monthlyWageField": {
+        "field": "monthlyWageIdr",
+        "outputId": "empTotal",
+        "evaluationDate": "2026-06-01",
+        "valid": ["5000000", 200000],
+        "cases": [["", null], ["-1", null], ["500000001", null], ["8,000,000", null], ["8000000.5", null]],
+        "basis": "Monthly regular gross wage in integer IDR (0..500000000, ungrouped)"
+      },
+      "jkkTierField": {
+        "field": "jkkTier",
+        "outputId": "erJkk",
+        "evaluationDate": "2026-06-01",
+        "valid": ["5", 139200],
+        "cases": [["", null], ["0", null], ["6", null], ["I", null]],
+        "basis": "Employer JKK occupational risk tier enum (1..5: 0.24%..1.74%)"
+      },
+      "jpModeField": {
+        "field": "jpMode",
+        "outputId": "empJp",
+        "evaluationDate": "2026-06-01",
+        "valid": ["exempt", 0],
+        "cases": [["", null], ["2024", null], ["yes", null]],
+        "basis": "JP wage cap mode enum (2026=Rp 11,086,300 default, 2025=Rp 10,547,400, exempt=Rp 0)"
+      },
+      "extraDependentsField": {
+        "field": "extraDependents",
+        "outputId": "empKes",
+        "evaluationDate": "2026-06-01",
+        "valid": ["2", 240000],
+        "cases": [["", null], ["-1", null], ["4", null], ["1.5", null]],
+        "basis": "BPJS Kesehatan extra dependents beyond core 5 (integer 0..3, +1% emp each)"
+      },
+      "periodField": {
+        "field": "period",
+        "outputId": "displayNetPay",
+        "evaluationDate": "2026-06-01",
+        "valid": ["annual", 92160000],
+        "cases": [["", null], ["weekly", null], ["12", null]],
+        "basis": "Display period enum (monthly=x1, annual=x12)"
+      }
+    },
+    "boundaries": {
+      "jpCap2026Cliff": {
+        "field": "monthlyWageIdr",
+        "outputId": "empJp",
+        "evaluationDate": "2026-06-01",
+        "before": ["11086200", 110862],
+        "at": ["11086300", 110863],
+        "after": ["11086400", 110863],
+        "basis": "2026 BPJS JP wage cap Rp 11,086,300: 1% emp JP rises linearly up to Rp 110,863 then caps flat at Rp 110,863"
+      },
+      "kesCap12mCliff": {
+        "field": "monthlyWageIdr",
+        "outputId": "empKes",
+        "evaluationDate": "2026-06-01",
+        "before": ["11999900", 119999],
+        "at": ["12000000", 120000],
+        "after": ["12000100", 120000],
+        "basis": "BPJS Kesehatan wage cap Rp 12,000,000: 1% emp Kes rises linearly up to Rp 120,000 then caps flat at Rp 120,000"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "LAW-SPEC Case 1 (Default): Wage Rp 8,000,000 below both caps", {}, {"kesBase": 8000000, "isKesCapped": false, "jpCapIdr": 11086300, "jpBase": 8000000, "isJpExempt": false, "isJpCapped": false, "empKes": 80000, "erKes": 320000, "empJht": 160000, "erJht": 296000, "empJp": 80000, "erJp": 160000, "erJkk": 19200, "erJkm": 24000, "empTotal": 320000, "erTotal": 819200, "bpjsCombined": 1139200, "netPay": 7680000, "employerTotalCost": 8819200, "displayNetPay": 7680000}, "8M below both caps: emp 1%+2%+1%=4% (320k), er 4%+3.7%+2%+0.24%+0.30%=10.24% (819.2k)"],
+    ["O02", "LAW-SPEC Case 2: Exact 2026 JP cap Rp 11,086,300", {"monthlyWageIdr": "11086300"}, {"kesBase": 11086300, "isKesCapped": false, "jpBase": 11086300, "isJpCapped": false, "empKes": 110863, "erKes": 443452, "empJht": 221726, "erJht": 410193, "empJp": 110863, "erJp": 221726, "erJkk": 26607, "erJkm": 33259, "empTotal": 443452, "erTotal": 1135237, "netPay": 10642848, "employerTotalCost": 12221537}, "Exact 2026 JP cap: empJp=110863, erJht=round(410193.1)=410193, erJkk=round(26607.12)=26607, erJkm=round(33258.9)=33259"],
+    ["O03", "LAW-SPEC Case 3: Exact Kes cap Rp 12,000,000 (above 2026 JP cap)", {"monthlyWageIdr": "12000000"}, {"kesBase": 12000000, "isKesCapped": false, "jpBase": 11086300, "isJpCapped": true, "empKes": 120000, "erKes": 480000, "empJht": 240000, "erJht": 444000, "empJp": 110863, "erJp": 221726, "erJkk": 28800, "erJkm": 36000, "empTotal": 470863, "erTotal": 1210526, "netPay": 11529137, "employerTotalCost": 13210526}, "Exact Kes cap 12M, JP capped at 11,086,300 -> empTotal=470863, erTotal=1210526"],
+    ["O04", "LAW-SPEC Case 4: Rp 20,000,000 above both caps", {"monthlyWageIdr": "20000000"}, {"kesBase": 12000000, "isKesCapped": true, "jpBase": 11086300, "isJpCapped": true, "empKes": 120000, "erKes": 480000, "empJht": 400000, "erJht": 740000, "empJp": 110863, "erJp": 221726, "erJkk": 48000, "erJkm": 60000, "empTotal": 630863, "erTotal": 1549726, "netPay": 19369137, "employerTotalCost": 21549726}, "20M above both caps: empKes=120k, empJht=400k, empJp=110863, empTotal=630863"],
+    ["O05", "LAW-SPEC Case 5: Wage Rp 5,000,000 below both caps", {"monthlyWageIdr": "5000000"}, {"kesBase": 5000000, "isKesCapped": false, "jpBase": 5000000, "isJpCapped": false, "empKes": 50000, "erKes": 200000, "empJht": 100000, "erJht": 185000, "empJp": 50000, "erJp": 100000, "erJkk": 12000, "erJkm": 15000, "empTotal": 200000, "erTotal": 512000, "netPay": 4800000, "employerTotalCost": 5512000}, "5M below caps: empTotal=200k, erTotal=512k, netPay=4.8M"],
+    ["O06", "CLIFF: Just below 2026 JP cap Rp 11,086,200", {"monthlyWageIdr": "11086200"}, {"jpBase": 11086200, "isJpCapped": false, "empJp": 110862, "erJp": 221724, "empKes": 110862, "empJht": 221724, "empTotal": 443448}, "11,086,200 < 11,086,300 -> uncapped empJp=110862"],
+    ["O07", "CLIFF: Just above 2026 JP cap Rp 11,086,400", {"monthlyWageIdr": "11086400"}, {"jpBase": 11086300, "isJpCapped": true, "empJp": 110863, "erJp": 221726, "empKes": 110864, "empJht": 221728, "empTotal": 443455}, "11,086,400 > 11,086,300 -> JP capped at 11,086,300, empJp=110863"],
+    ["O08", "CLIFF: Just below Kes cap Rp 11,999,900", {"monthlyWageIdr": "11999900"}, {"kesBase": 11999900, "isKesCapped": false, "isJpCapped": true, "empKes": 119999, "erKes": 479996, "empJp": 110863}, "11,999,900 < 12,000,000 -> Kes uncapped, JP capped"],
+    ["O09", "CLIFF: Just above Kes cap Rp 12,000,100", {"monthlyWageIdr": "12000100"}, {"kesBase": 12000000, "isKesCapped": true, "isJpCapped": true, "empKes": 120000, "erKes": 480000, "empJp": 110863, "empJht": 240002, "empTotal": 470865}, "12,000,100 > 12,000,000 -> both Kes and JP capped"],
+    ["O10", "Jakarta UMP ref Rp 5,400,000", {"monthlyWageIdr": "5400000"}, {"empKes": 54000, "erKes": 216000, "empJht": 108000, "erJht": 199800, "empJp": 54000, "erJp": 108000, "erJkk": 12960, "erJkm": 16200, "empTotal": 216000, "erTotal": 552960, "netPay": 5184000, "employerTotalCost": 5952960}, "5.4M below caps: empTotal=216k, erTotal=552960"],
+    ["O11", "Mid salary Rp 10,000,000 below both caps", {"monthlyWageIdr": "10000000"}, {"isKesCapped": false, "isJpCapped": false, "empKes": 100000, "erKes": 400000, "empJht": 200000, "erJht": 370000, "empJp": 100000, "erJp": 200000, "erJkk": 24000, "erJkm": 30000, "empTotal": 400000, "erTotal": 1024000, "netPay": 9600000, "employerTotalCost": 11024000}, "10M: emp 400k (4%), er 1,024k (10.24%)"],
+    ["O12", "Mid-senior Rp 15,000,000 above both caps (2026 JP)", {"monthlyWageIdr": "15000000"}, {"kesBase": 12000000, "jpBase": 11086300, "isKesCapped": true, "isJpCapped": true, "empKes": 120000, "erKes": 480000, "empJht": 300000, "erJht": 555000, "empJp": 110863, "erJp": 221726, "erJkk": 36000, "erJkm": 45000, "empTotal": 530863, "erTotal": 1337726, "netPay": 14469137, "employerTotalCost": 16337726}, "15M with 2026 JP cap: empTotal=530863 (vs old 2025 525474), erTotal=1337726"],
+    ["O13", "Senior Rp 25,000,000 above both caps", {"monthlyWageIdr": "25000000"}, {"empKes": 120000, "erKes": 480000, "empJht": 500000, "erJht": 925000, "empJp": 110863, "erJp": 221726, "erJkk": 60000, "erJkm": 75000, "empTotal": 730863, "erTotal": 1761726, "netPay": 24269137, "employerTotalCost": 26761726}, "25M: empTotal=730863, erTotal=1761726"],
+    ["O14", "Executive Rp 50,000,000 above both caps", {"monthlyWageIdr": "50000000"}, {"empKes": 120000, "erKes": 480000, "empJht": 1000000, "erJht": 1850000, "empJp": 110863, "erJp": 221726, "erJkk": 120000, "erJkm": 150000, "empTotal": 1230863, "erTotal": 2821726, "netPay": 48769137, "employerTotalCost": 52821726}, "50M: JHT/JKK/JKM scale uncapped, Kes/JP flat"],
+    ["O15", "JKK Tier 2 (0.54%) at Rp 10,000,000", {"monthlyWageIdr": "10000000", "jkkTier": "2"}, {"erJkk": 54000, "empTotal": 400000, "erTotal": 1054000, "employerTotalCost": 11054000}, "JKK Tier 2 0.54% * 10M = 54,000; employee deduction unchanged"],
+    ["O16", "JKK Tier 3 (0.89%) at Rp 10,000,000", {"monthlyWageIdr": "10000000", "jkkTier": "3"}, {"erJkk": 89000, "empTotal": 400000, "erTotal": 1089000, "employerTotalCost": 11089000}, "JKK Tier 3 0.89% * 10M = 89,000"],
+    ["O17", "JKK Tier 4 (1.27%) at Rp 10,000,000", {"monthlyWageIdr": "10000000", "jkkTier": "4"}, {"erJkk": 127000, "empTotal": 400000, "erTotal": 1127000, "employerTotalCost": 11127000}, "JKK Tier 4 1.27% * 10M = 127,000"],
+    ["O18", "JKK Tier 5 (1.74%) at Rp 10,000,000", {"monthlyWageIdr": "10000000", "jkkTier": "5"}, {"erJkk": 174000, "empTotal": 400000, "erTotal": 1174000, "employerTotalCost": 11174000}, "JKK Tier 5 1.74% * 10M = 174,000"],
+    ["O19", "JKK Tier 5 (1.74%) at Rp 20,000,000 (uncapped JKK)", {"monthlyWageIdr": "20000000", "jkkTier": "5"}, {"erJkk": 348000, "empTotal": 630863, "erTotal": 1849726, "employerTotalCost": 21849726}, "JKK 1.74% * 20M = 348,000; erTotal increases by 300k vs Tier 1"],
+    ["O20", "Historical JP 2025 cap mode (Rp 10,547,400) at Rp 15,000,000", {"monthlyWageIdr": "15000000", "jpMode": "2025"}, {"jpCapIdr": 10547400, "jpBase": 10547400, "isJpCapped": true, "empJp": 105474, "erJp": 210948, "empTotal": 525474, "erTotal": 1326948, "netPay": 14474526}, "2025 cap comparison: empJp=105474, erJp=210948, empTotal=525474"],
+    ["O21", "Historical JP 2025 cap mode at exact Rp 10,547,400", {"monthlyWageIdr": "10547400", "jpMode": "2025"}, {"jpBase": 10547400, "isJpCapped": false, "empJp": 105474, "erJp": 210948}, "Exact 2025 JP cap -> uncapped flag false, empJp=105474"],
+    ["O22", "JP Exempt mode (Age >=58 / Expat) at Rp 15,000,000", {"monthlyWageIdr": "15000000", "jpMode": "exempt"}, {"jpCapIdr": 0, "jpBase": 0, "isJpExempt": true, "isJpCapped": false, "isKesCapped": true, "empJp": 0, "erJp": 0, "empKes": 120000, "empJht": 300000, "empTotal": 420000, "erTotal": 1116000, "netPay": 14580000}, "JP exempt: empJp=0, erJp=0, Kes still capped at 12M"],
+    ["O23", "JP Exempt mode at Rp 8,000,000 (below Kes cap)", {"monthlyWageIdr": "8000000", "jpMode": "exempt"}, {"isJpExempt": true, "isJpCapped": false, "isKesCapped": false, "empJp": 0, "erJp": 0, "empTotal": 240000, "erTotal": 659200, "netPay": 7760000}, "JP exempt below Kes cap: empTotal=80k+160k=240k, erTotal=320k+296k+19.2k+24k=659.2k"],
+    ["O24", "Extra Dependents = 1 at Rp 8,000,000 (+1% emp Kes)", {"monthlyWageIdr": "8000000", "extraDependents": "1"}, {"empKes": 160000, "erKes": 320000, "empTotal": 400000, "erTotal": 819200, "netPay": 7600000}, "1 extra dependent adds 1% empKes (80k -> 160k); erKes stays 4%"],
+    ["O25", "Extra Dependents = 3 (max) at Rp 8,000,000 (+3% emp Kes)", {"monthlyWageIdr": "8000000", "extraDependents": "3"}, {"empKes": 320000, "erKes": 320000, "empTotal": 560000, "erTotal": 819200, "netPay": 7440000}, "3 extra dependents: empKes=(1%+3%)*8M=320k, empTotal=560k"],
+    ["O26", "Extra Dependents = 3 capped at Rp 12,000,000 (wage Rp 20,000,000)", {"monthlyWageIdr": "20000000", "extraDependents": "3"}, {"kesBase": 12000000, "empKes": 480000, "erKes": 480000, "empTotal": 990863, "netPay": 19009137}, "Extra dependents also capped at 12M base: empKes=120k+360k=480k, empTotal=480k+400k+110863=990863"],
+    ["O27", "Annual x12 period at default Rp 8,000,000", {"period": "annual"}, {"empTotal": 320000, "erTotal": 819200, "netPay": 7680000, "displayGross": 96000000, "displayEmpTotal": 3840000, "displayErTotal": 9830400, "displayBpjsCombined": 13670400, "displayNetPay": 92160000, "displayEmployerTotalCost": 105830400}, "Annual x12 multiplies monthly amounts by 12"],
+    ["O28", "Annual x12 period at Rp 20,000,000 (both capped)", {"monthlyWageIdr": "20000000", "period": "annual"}, {"displayGross": 240000000, "displayEmpTotal": 7570356, "displayErTotal": 18596712, "displayBpjsCombined": 26167068, "displayNetPay": 232429644, "displayEmployerTotalCost": 258596712}, "Annual x12 at 20M: emp=630863*12=7570356, er=1549726*12=18596712, net=19369137*12=232429644"],
+    ["O29", "HALF_UP rounding midpoint check: Rp 10,000,050", {"monthlyWageIdr": "10000050"}, {"empKes": 100001, "erKes": 400002, "empJht": 200001, "erJht": 370002, "empJp": 100001, "erJp": 200001, "erJkk": 24000, "erJkm": 30000, "empTotal": 400003}, "10000050*1%=100000.5 -> HALF_UP 100001; *3.7%=370001.85 -> 370002; *0.24%=24000.12 -> 24000"],
+    ["O30", "HALF_UP rounding midpoint check: Rp 3,333,350", {"monthlyWageIdr": "3333350"}, {"empKes": 33334, "erKes": 133334, "empJht": 66667, "erJht": 123334, "empJp": 33334, "erJp": 66667, "erJkk": 8000, "erJkm": 10000, "empTotal": 133335, "erTotal": 341335, "netPay": 3200015}, "3333350*1%=33333.5 -> 33334; *3.7%=123333.95 -> 123334; *0.24%=8000.04 -> 8000; *0.30%=10000.05 -> 10000"],
+    ["O31", "ZERO BOUNDARY: Rp 0 monthly wage", {"monthlyWageIdr": "0"}, {"kesBase": 0, "jpBase": 0, "isKesCapped": false, "isJpCapped": false, "empKes": 0, "erKes": 0, "empJht": 0, "erJht": 0, "empJp": 0, "erJp": 0, "erJkk": 0, "erJkm": 0, "empTotal": 0, "erTotal": 0, "bpjsCombined": 0, "netPay": 0, "employerTotalCost": 0}, "Zero wage -> all contributions and net pay equal 0"],
+    ["O32", "MAX BOUNDARY: Rp 500,000,000 monthly wage (JKK Tier 1)", {"monthlyWageIdr": "500000000"}, {"kesBase": 12000000, "jpBase": 11086300, "isKesCapped": true, "isJpCapped": true, "empKes": 120000, "erKes": 480000, "empJht": 10000000, "erJht": 18500000, "empJp": 110863, "erJp": 221726, "erJkk": 1200000, "erJkm": 1500000, "empTotal": 10230863, "erTotal": 21901726, "netPay": 489769137, "employerTotalCost": 521901726}, "Max 500M boundary: JHT/JKK/JKM uncapped, Kes/JP capped cleanly"],
+    ["O33", "WINDOW START 2026-03-01: Default Rp 8,000,000", {}, {"empTotal": 320000, "erTotal": 819200, "netPay": 7680000, "jpCapIdr": 11086300}, "2026 JP cap effective start 2026-03-01 active", "2026-03-01", "boundary"],
+    ["O34", "WINDOW END 2027-02-28: Default Rp 8,000,000", {}, {"empTotal": 320000, "erTotal": 819200, "netPay": 7680000, "jpCapIdr": 11086300}, "2026 JP cap effective window end 2027-02-28 active", "2027-02-28", "boundary"]
+  ]
+}

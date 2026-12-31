@@ -1,304 +1,231 @@
 <!doctype html>
-<html lang="en">
+<html lang="id" data-region="ID">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="ID BPJS &amp; Net Salary Calc — offline Indonesia BPJS Kesehatan &amp; Ketenagakerjaan (JHT, JP, JKK, JKM) full employee/employer split and net take-home calculator.">
+  <meta name="theme-color" content="#15803d">
+  <meta name="description" content="Kalkulator BPJS Kesehatan (1%/4%, batas Rp 12 jt) &amp; BPJS Ketenagakerjaan 2026 (JHT 2%/3.7%, JP 1%/2% plafon 2026 Rp 11.086.300, JKK 0.24%–1.74%, JKM 0.30%) dan gaji bersih sebelum PPh 21 secara luring.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="ID BPJS &amp; Net Salary Calc">
-  <meta property="og:description" content="Calculate Indonesia BPJS Kesehatan (1%/4%, Rp 12M cap) and BPJS Ketenagakerjaan (JHT, JP, JKK, JKM) employee vs employer splits offline.">
-  <title>ID BPJS &amp; Net Salary Calc</title>
+  <meta property="og:title" content="Kalkulator BPJS &amp; Gaji Bersih 2026 (Indonesia)">
+  <meta property="og:description" content="Hitung iuran BPJS Kesehatan &amp; Ketenagakerjaan 2026 (plafon JP 2026 Rp 11.086.300) pekerja vs pemberi kerja serta gaji bersih sebelum PPh 21 secara luring.">
+  <title>Kalkulator BPJS &amp; Gaji Bersih 2026 (Indonesia)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
-  <script defer src="./versions.js"></script>
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Lompat ke kalkulator</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">ID BPJS &amp; Net Salary</strong>
-          <span class="region-badge" data-text="regionBadge">ID Only</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M12 5.5l5.5 2.4v4.4c0 3.3-2.3 5.6-5.5 6.7-3.2-1.1-5.5-3.4-5.5-6.7V7.9L12 5.5z" fill="none"></path>
+            <path d="M12 9v6M9 12h6" fill="none"></path>
+          </svg>
+          <strong data-text="appName">BPJS &amp; Gaji Bersih 2026</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">BPJS Kes (Rp 12 jt) · JHT · JP 2026 (Rp 11.086.300) · JKK · JKM · Pra-PPh 21</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">Bahasa</label>
+        <select id="langSelect" class="lang-select" aria-label="Bahasa">
+          <option value="id" selected>ID</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="id-bpjs-net-offline.html" data-text="offlineSave" data-title="offlineTitle">Versi luring</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">Tentang</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <div class="hero-title-group">
-          <span class="label" data-text="heroLabel">Net Take-Home (pre-PPh 21)</span>
-          <span id="capPill" class="status-pill" data-status="capped">Kes + JP capped</span>
-        </div>
-        <div class="period-switch" role="group" aria-label="Period">
-          <button type="button" class="pill-sm" data-period="monthly" data-text="periodMonthly">Monthly</button>
-          <button type="button" class="pill-sm" data-period="annual" data-text="periodAnnual">Annual ×12</button>
-        </div>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">BPJS 2026 PPU: Kes 1%/4% (maks Rp 12 jt) · JHT 2%/3,7% · JP 1%/2% (maks 2026 Rp 11.086.300) · JKK 0,24%–1,74% · JKM 0,30%</span>
+    </div>
 
-      <div class="hero-metric">
-        <output id="netPayValue" dir="ltr">Rp 14,474,526</output>
-      </div>
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
 
-      <div class="hero-subgrid">
-        <div class="metric-box">
-          <span class="muted" data-text="empDedLabel">Employee BPJS</span>
-          <strong id="empTotalVal" class="num emp-text" dir="ltr">−Rp 525,474</strong>
-        </div>
-        <div class="metric-box">
-          <span class="muted" data-text="erCostLabel">Employer BPJS</span>
-          <strong id="erTotalVal" class="num er-text" dir="ltr">+Rp 969,948</strong>
-        </div>
-        <div class="metric-box">
-          <span class="muted" data-text="totalCostLabel">Employer Total Cost</span>
-          <strong id="totalCostVal" class="num" dir="ltr">Rp 15,969,948</strong>
-        </div>
-      </div>
-
-      <div class="bar-block">
-        <svg id="splitSvg" viewBox="0 0 600 22" role="img" aria-label="Salary and BPJS composition bar"></svg>
-        <div class="legend" dir="ltr">
-          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="legendNet">Net pay</span></span>
-          <span class="leg-item"><i class="swatch swatch-emp"></i><span data-text="legendEmp">Emp BPJS</span></span>
-          <span class="leg-item"><i class="swatch swatch-er"></i><span data-text="legendEr">Er BPJS</span></span>
-        </div>
-      </div>
+    <section class="mobile-summary-strip" aria-label="Ringkasan BPJS">
+      <div class="ms-item"><span data-text="msNet">Gaji Bersih</span><strong id="msNetVal">Rp 7.680.000</strong></div>
+      <div class="ms-item"><span data-text="msEmp">BPJS Pekerja</span><strong id="msEmpVal">Rp 320.000</strong></div>
+      <div class="ms-item"><span data-text="msEr">BPJS Perusahaan</span><strong id="msErVal">Rp 819.200</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="field">
-        <label for="salary" class="label" data-text="salaryLabel">Gross Monthly Salary (IDR)</label>
-        <div class="preset-grid" role="group">
-          <button type="button" class="seg-btn" data-salary="5400000">
-            <strong>Rp 5.4M</strong>
-            <small data-text="presetUmp">UMP Ref</small>
-          </button>
-          <button type="button" class="seg-btn" data-salary="10000000">
-            <strong>Rp 10M</strong>
-            <small>10.0 jt</small>
-          </button>
-          <button type="button" class="seg-btn" data-salary="15000000">
-            <strong>Rp 15M</strong>
-            <small>15.0 jt</small>
-          </button>
-          <button type="button" class="seg-btn" data-salary="25000000">
-            <strong>Rp 25M</strong>
-            <small>25.0 jt</small>
-          </button>
-        </div>
-        <div class="stepper">
-          <button id="salaryDown" type="button" aria-label="−500k">−500k</button>
-          <input id="salary" type="number" inputmode="numeric" min="0" max="500000000" step="100000" value="15000000">
-          <button id="salaryUp" type="button" aria-label="+500k">+500k</button>
-        </div>
-        <input id="salaryRange" type="range" min="3000000" max="50000000" step="250000" value="15000000" aria-label="Gross monthly salary slider">
-      </div>
-
-      <div class="field">
-        <span class="label" data-text="jkkLabel">JKK Work-Accident Risk Tier (Employer-paid)</span>
-        <div class="jkk-grid" role="group">
-          <button type="button" class="seg-btn" data-jkk="1">
-            <strong data-text="jkkTier1">I · 0.24%</strong>
-            <small data-text="jkkTier1Sub">Office</small>
-          </button>
-          <button type="button" class="seg-btn" data-jkk="2">
-            <strong data-text="jkkTier2">II · 0.54%</strong>
-            <small data-text="jkkTier2Sub">Light</small>
-          </button>
-          <button type="button" class="seg-btn" data-jkk="3">
-            <strong data-text="jkkTier3">III · 0.89%</strong>
-            <small data-text="jkkTier3Sub">Standard</small>
-          </button>
-          <button type="button" class="seg-btn" data-jkk="4">
-            <strong data-text="jkkTier4">IV · 1.27%</strong>
-            <small data-text="jkkTier4Sub">High</small>
-          </button>
-          <button type="button" class="seg-btn" data-jkk="5">
-            <strong data-text="jkkTier5">V · 1.74%</strong>
-            <small data-text="jkkTier5Sub">Heavy</small>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <section class="card breakdown-card">
-      <div class="split-head">
-        <h2 class="chart-title" data-text="splitTitle">Full BPJS Split Breakdown</h2>
-        <span id="splitPeriodTag" class="period-tag">Monthly</span>
-      </div>
-
-      <div class="split-table">
-        <div class="split-row split-cols">
-          <span data-text="colProgram">Program</span>
-          <span class="num-col" data-text="colEmp">Employee</span>
-          <span class="num-col" data-text="colEr">Employer</span>
-          <span class="num-col" data-text="colTotal">Total</span>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Upah Bulanan &amp; Parameter BPJS (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Reset</button>
         </div>
 
-        <div class="split-row">
-          <div class="prog-cell">
-            <div class="prog-top">
-              <strong data-text="rowKesTitle">BPJS Kesehatan</strong>
-              <span id="kesCapBadge" class="mini-cap" data-text="capTag" hidden>Capped</span>
-            </div>
-            <small id="kesMeta" data-text="rowKesMeta">1% emp / 4% er · cap Rp 12M</small>
+        <div class="preset-row" role="group" aria-label="Skenario cepat">
+          <button type="button" class="chip" data-preset="ump5400k" data-text="presetUmp">UMP · Rp 5,4 jt</button>
+          <button type="button" class="chip" data-preset="mid8m" data-text="presetMid">Standar · Rp 8 jt</button>
+          <button type="button" class="chip" data-preset="jpCap2026" data-text="presetJpCap">Plafon JP · 11,09 jt</button>
+          <button type="button" class="chip" data-preset="aboveBoth20m" data-text="preset20m">2 Batas · Rp 20 jt</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field">
+            <label for="monthlyWageIdr" data-text="lblWage">Upah Bruto Bulanan (IDR)</label>
+            <input id="monthlyWageIdr" name="monthlyWageIdr" type="text" inputmode="numeric" autocomplete="off" value="8000000">
+            <small class="hint" data-text="hintWage">Gaji pokok + tunjangan tetap per bulan (0–500.000.000 IDR, tanpa pemisah ribuan).</small>
           </div>
-          <span id="empKesVal" class="num num-col" dir="ltr">Rp 0</span>
-          <span id="erKesVal" class="num num-col" dir="ltr">Rp 0</span>
-          <strong id="totKesVal" class="num num-col" dir="ltr">Rp 0</strong>
-        </div>
-
-        <div class="split-row">
-          <div class="prog-cell">
-            <strong data-text="rowJhtTitle">JHT (Old-Age)</strong>
-            <small data-text="rowJhtMeta">2% emp / 3.7% er · uncapped</small>
+          <div class="field">
+            <label for="extraDependents" data-text="lblExtraDep">Keluarga Tambahan Kes (0–3)</label>
+            <input id="extraDependents" name="extraDependents" type="text" inputmode="numeric" autocomplete="off" value="0">
+            <small class="hint" data-text="hintExtraDep">Tambahan di luar 5 anggota keluarga inti BPJS Kesehatan (+1% pekerja per orang, maks dasar Rp 12 jt).</small>
           </div>
-          <span id="empJhtVal" class="num num-col" dir="ltr">Rp 0</span>
-          <span id="erJhtVal" class="num num-col" dir="ltr">Rp 0</span>
-          <strong id="totJhtVal" class="num num-col" dir="ltr">Rp 0</strong>
-        </div>
-
-        <div class="split-row">
-          <div class="prog-cell">
-            <div class="prog-top">
-              <strong data-text="rowJpTitle">JP (Pension)</strong>
-              <span id="jpCapBadge" class="mini-cap" data-text="capTag" hidden>Capped</span>
-            </div>
-            <small id="jpMeta" data-text="rowJpMeta">1% emp / 2% er · cap Rp 10.55M</small>
+          <div class="field field-wide">
+            <label for="jkkTier" data-text="lblJkkTier">Tingkat Risiko JKK (Pemberi Kerja)</label>
+            <select id="jkkTier" name="jkkTier">
+              <option value="1" data-text="optJkk1" selected>I · 0,24% (Kantor)</option>
+              <option value="2" data-text="optJkk2">II · 0,54% (Ringan)</option>
+              <option value="3" data-text="optJkk3">III · 0,89% (Sedang)</option>
+              <option value="4" data-text="optJkk4">IV · 1,27% (Tinggi)</option>
+              <option value="5" data-text="optJkk5">V · 1,74% (Berat)</option>
+            </select>
+            <small class="hint" data-text="hintJkkTier">100% dibayar pemberi kerja (0% potongan pekerja); sudah mencakup rekomposisi JKP 0,14%.</small>
           </div>
-          <span id="empJpVal" class="num num-col" dir="ltr">Rp 0</span>
-          <span id="erJpVal" class="num num-col" dir="ltr">Rp 0</span>
-          <strong id="totJpVal" class="num num-col" dir="ltr">Rp 0</strong>
-        </div>
-
-        <div class="split-row">
-          <div class="prog-cell">
-            <strong data-text="rowJkkTitle">JKK (Work Accident)</strong>
-            <small id="jkkMeta" data-text="rowJkkMeta">0% emp / employer risk tier</small>
+          <div class="field field-wide">
+            <label for="jpMode" data-text="lblJpMode">Plafon Upah JP (Jaminan Pensiun)</label>
+            <select id="jpMode" name="jpMode">
+              <option value="2026" data-text="optJp2026" selected>2026 · Rp 11.086.300</option>
+              <option value="2025" data-text="optJp2025">2025 · Rp 10.547.400</option>
+              <option value="exempt" data-text="optJpExempt">Bebas JP (Usia ≥58)</option>
+            </select>
+            <small class="hint" data-text="hintJpMode">Plafon resmi Mar 2026–Feb 2027 sebesar Rp 11.086.300/bln (PP 45/2015). Pilih 2025 untuk perbandingan historis.</small>
           </div>
-          <span id="empJkkVal" class="num num-col muted" dir="ltr">Rp 0</span>
-          <span id="erJkkVal" class="num num-col" dir="ltr">Rp 0</span>
-          <strong id="totJkkVal" class="num num-col" dir="ltr">Rp 0</strong>
-        </div>
-
-        <div class="split-row">
-          <div class="prog-cell">
-            <strong data-text="rowJkmTitle">JKM (Death Benefit)</strong>
-            <small data-text="rowJkmMeta">0% emp / 0.30% er · uncapped</small>
+          <div class="field field-wide">
+            <label for="period" data-text="lblPeriod">Periode Ringkasan</label>
+            <select id="period" name="period">
+              <option value="monthly" data-text="optMonthly" selected>Bulanan (×1)</option>
+              <option value="annual" data-text="optAnnual">Tahunan (×12)</option>
+            </select>
+            <small class="hint" data-text="hintPeriod">Menampilkan total gaji bersih, potongan pekerja, dan biaya pemberi kerja bulanan atau ×12 bulan.</small>
           </div>
-          <span id="empJkmVal" class="num num-col muted" dir="ltr">Rp 0</span>
-          <span id="erJkmVal" class="num num-col" dir="ltr">Rp 0</span>
-          <strong id="totJkmVal" class="num num-col" dir="ltr">Rp 0</strong>
         </div>
 
-        <div class="split-row split-total">
-          <div class="prog-cell">
-            <strong data-text="rowTotalTitle">Total BPJS</strong>
-            <small data-text="rowTotalMeta">Combined contributions</small>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Simpan di browser ini</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Hapus data tersimpan</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Konfirmasi hapus?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Batal</button>
           </div>
-          <strong id="empSumVal" class="num num-col emp-text" dir="ltr">Rp 0</strong>
-          <strong id="erSumVal" class="num num-col er-text" dir="ltr">Rp 0</strong>
-          <strong id="totSumVal" class="num num-col accent-text" dir="ltr">Rp 0</strong>
         </div>
-      </div>
+      </section>
 
-      <div class="action-row">
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">Hasil Iuran BPJS &amp; Gaji Bersih</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Salin</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Ekspor CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Bagikan</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Cetak A4</button>
+          </div>
+        </div>
+
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiNet">Gaji Bersih (Pra-PPh 21)</span>
+            <strong id="kpiNetVal" class="kpi-value">Rp 7.680.000</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiEmp">Total BPJS Pekerja</span>
+            <strong id="kpiEmpVal" class="kpi-value">Rp 320.000</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiEr">Total BPJS Perusahaan</span>
+            <strong id="kpiErVal" class="kpi-value">Rp 819.200</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiCost">Total Biaya Perusahaan</span>
+            <strong id="kpiCostVal" class="kpi-value">Rp 8.819.200</strong>
+          </div>
+        </div>
+
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Rincian Iuran BPJS Bulanan (Pekerja vs Perusahaan)</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowCapStatus">Status Plafon Upah</dt><dd id="rowCapStatusVal">—</dd></div>
+            <div><dt data-text="rowKesBase">Dasar Upah BPJS Kesehatan (maks Rp 12 jt)</dt><dd id="rowKesBaseVal">—</dd></div>
+            <div><dt data-text="rowJpBase">Dasar Upah JP (plafon aktif)</dt><dd id="rowJpBaseVal">—</dd></div>
+            <div><dt data-text="rowEmpKes">BPJS Kesehatan — Pekerja (1% + tambahan)</dt><dd id="rowEmpKesVal">—</dd></div>
+            <div><dt data-text="rowErKes">BPJS Kesehatan — Perusahaan (4%)</dt><dd id="rowErKesVal">—</dd></div>
+            <div><dt data-text="rowEmpJht">JHT — Pekerja (2,0% tanpa batas)</dt><dd id="rowEmpJhtVal">—</dd></div>
+            <div><dt data-text="rowErJht">JHT — Perusahaan (3,7% tanpa batas)</dt><dd id="rowErJhtVal">—</dd></div>
+            <div><dt data-text="rowEmpJp">JP — Pekerja (1,0%)</dt><dd id="rowEmpJpVal">—</dd></div>
+            <div><dt data-text="rowErJp">JP — Perusahaan (2,0%)</dt><dd id="rowErJpVal">—</dd></div>
+            <div><dt data-text="rowErJkk">JKK — Perusahaan (0,24%–1,74%)</dt><dd id="rowErJkkVal">—</dd></div>
+            <div><dt data-text="rowErJkm">JKM — Perusahaan (0,30%)</dt><dd id="rowErJkmVal">—</dd></div>
+            <div><dt data-text="rowEmpTotal">Total Potongan Pekerja (Bulanan)</dt><dd id="rowEmpTotalVal">—</dd></div>
+            <div><dt data-text="rowErTotal">Total Iuran Perusahaan (Bulanan)</dt><dd id="rowErTotalVal">—</dd></div>
+            <div><dt data-text="rowCombined">Total Gabungan BPJS (Periode Dipilih)</dt><dd id="rowCombinedVal">—</dd></div>
+          </dl>
+        </div>
+
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Clipboard diblokir — pilih dan salin teks berikut:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Tutup</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Dasar Hukum (2026) &amp; Batasan</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.bpjsketenagakerjaan.go.id/" target="_blank" rel="noopener noreferrer">BPJS Ketenagakerjaan — Tarif Iuran PPU (JHT 2%/3,7%, JP 1%/2% Plafon 2026 Rp 11.086.300, JKK, JKM)</a></li>
+        <li><a href="https://www.bpjs-kesehatan.go.id/" target="_blank" rel="noopener noreferrer">BPJS Kesehatan — Perpres No. 64/2020 (PPU 1% Pekerja / 4% Pemberi Kerja, Batas Atas Rp 12.000.000)</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <button id="share" type="button" data-text="share">Share</button>
-
-    <section class="help-section">
-      <h3 data-text="jpRuleHeading">BPJS Settings &amp; Options</h3>
-      <span class="label" data-text="jpCapLabel">JP (Pension) Wage Cap</span>
-      <div class="rule-list" role="group">
-        <button type="button" class="rule-btn" data-jp-mode="2025" data-text="jpMode2025">2025–2026 Cap (Rp 10,547,400)</button>
-        <button type="button" class="rule-btn" data-jp-mode="2024" data-text="jpMode2024">2024 Cap (Rp 10,042,300)</button>
-        <button type="button" class="rule-btn" data-jp-mode="exempt" data-text="jpModeExempt">Exempt (Age ≥58 / Excluded)</button>
-      </div>
-      <div class="extra-fam-row">
-        <span class="label" data-text="extraFamLabel">BPJS Kesehatan Extra Dependents (+1% emp each)</span>
-        <div class="mini-stepper">
-          <button id="extraFamDown" type="button" aria-label="−1">−</button>
-          <output id="extraFamVal" class="num" dir="ltr">0</output>
-          <button id="extraFamUp" type="button" aria-label="+1">+</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Region, Sources &amp; Disclaimer</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">Tentang</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Tutup</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>id-bpjs-2026</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="id-bpjs-net.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Pembaruan otomatis saat daring</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Periksa pembaruan</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=id-bpjs-net&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

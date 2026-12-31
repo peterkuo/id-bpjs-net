@@ -1,0 +1,64 @@
+{
+  "version": "1.2.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "ID-IDR-WAGE: Strict non-negative integer IDR monthly gross wage parser (0..500000000, 0 decimal places, ungrouped, unsigned)",
+      "regional": true
+    },
+    "monthlyWageField": {
+      "kind": "field",
+      "basis": "Monthly regular gross wage in integer IDR (0..500000000, ungrouped)",
+      "regional": true
+    },
+    "jkkTierField": {
+      "kind": "field",
+      "basis": "Employer JKK occupational risk tier enum (1..5: 0.24%..1.74%)",
+      "regional": true
+    },
+    "jpModeField": {
+      "kind": "field",
+      "basis": "JP wage cap mode enum (2026=Rp 11,086,300 default, 2025=Rp 10,547,400, exempt=Rp 0)",
+      "regional": true
+    },
+    "extraDependentsField": {
+      "kind": "field",
+      "basis": "BPJS Kesehatan extra dependents beyond core 5 (integer 0..3, +1% emp each)",
+      "regional": true
+    },
+    "periodField": {
+      "kind": "field",
+      "basis": "Display period enum (monthly=x1, annual=x12)",
+      "regional": true
+    },
+    "jpCap2026Cliff": {
+      "kind": "boundary",
+      "basis": "2026 BPJS JP wage cap Rp 11,086,300: 1% emp JP rises linearly up to Rp 110,863 then caps flat at Rp 110,863",
+      "regional": true
+    },
+    "kesCap12mCliff": {
+      "kind": "boundary",
+      "basis": "BPJS Kesehatan wage cap Rp 12,000,000: 1% emp Kes rises linearly up to Rp 120,000 then caps flat at Rp 120,000",
+      "regional": true
+    }
+  }
+}

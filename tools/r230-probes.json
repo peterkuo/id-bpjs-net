@@ -1,0 +1,221 @@
+{
+  "amount": {
+    "digits": 0,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "8,000,000",
+      null
+    ],
+    "min": "0",
+    "max": "500000000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "5000000",
+        5000000
+      ],
+      [
+        "11086300",
+        11086300
+      ],
+      [
+        "12000000",
+        12000000
+      ],
+      [
+        "-1",
+        null
+      ],
+      [
+        "8000000.5",
+        null
+      ]
+    ],
+    "basis": "ID-IDR-WAGE: Strict non-negative integer IDR monthly gross wage parser (0..500000000, 0 decimal places, ungrouped, unsigned)"
+  },
+  "fields": {
+    "monthlyWageField": {
+      "field": "monthlyWageIdr",
+      "outputId": "empTotal",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "5000000",
+        200000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "500000001",
+          null
+        ],
+        [
+          "8,000,000",
+          null
+        ],
+        [
+          "8000000.5",
+          null
+        ]
+      ],
+      "basis": "Monthly regular gross wage in integer IDR (0..500000000, ungrouped)"
+    },
+    "jkkTierField": {
+      "field": "jkkTier",
+      "outputId": "erJkk",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "5",
+        139200
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0",
+          null
+        ],
+        [
+          "6",
+          null
+        ],
+        [
+          "I",
+          null
+        ]
+      ],
+      "basis": "Employer JKK occupational risk tier enum (1..5: 0.24%..1.74%)"
+    },
+    "jpModeField": {
+      "field": "jpMode",
+      "outputId": "empJp",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "exempt",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "2024",
+          null
+        ],
+        [
+          "yes",
+          null
+        ]
+      ],
+      "basis": "JP wage cap mode enum (2026=Rp 11,086,300 default, 2025=Rp 10,547,400, exempt=Rp 0)"
+    },
+    "extraDependentsField": {
+      "field": "extraDependents",
+      "outputId": "empKes",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "2",
+        240000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "4",
+          null
+        ],
+        [
+          "1.5",
+          null
+        ]
+      ],
+      "basis": "BPJS Kesehatan extra dependents beyond core 5 (integer 0..3, +1% emp each)"
+    },
+    "periodField": {
+      "field": "period",
+      "outputId": "displayNetPay",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "annual",
+        92160000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "weekly",
+          null
+        ],
+        [
+          "12",
+          null
+        ]
+      ],
+      "basis": "Display period enum (monthly=x1, annual=x12)"
+    }
+  },
+  "boundaries": {
+    "jpCap2026Cliff": {
+      "field": "monthlyWageIdr",
+      "outputId": "empJp",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "11086200",
+        110862
+      ],
+      "at": [
+        "11086300",
+        110863
+      ],
+      "after": [
+        "11086400",
+        110863
+      ],
+      "basis": "2026 BPJS JP wage cap Rp 11,086,300: 1% emp JP rises linearly up to Rp 110,863 then caps flat at Rp 110,863"
+    },
+    "kesCap12mCliff": {
+      "field": "monthlyWageIdr",
+      "outputId": "empKes",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "11999900",
+        119999
+      ],
+      "at": [
+        "12000000",
+        120000
+      ],
+      "after": [
+        "12000100",
+        120000
+      ],
+      "basis": "BPJS Kesehatan wage cap Rp 12,000,000: 1% emp Kes rises linearly up to Rp 120,000 then caps flat at Rp 120,000"
+    }
+  }
+}
